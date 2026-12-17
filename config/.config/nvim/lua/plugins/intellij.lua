@@ -2,14 +2,12 @@ return {
   {
     "AlexandrosAlexiou/intellij-server.nvim",
     ft = { "java", "kotlin" },
+    build = ":IntellijServerInstall",
     dependencies = { "mfussenegger/nvim-dap", "rcarriga/nvim-dap-ui", "saghen/blink.cmp" },
     opts = function()
       return {
         connection = {
-          mode = "socket",
-          host = "127.0.0.1",
-          port = 9999,
-          autostart_server = false,
+          mode = "router",
         },
         capabilities = require("blink.cmp").get_lsp_capabilities(),
         folding = { enabled = false },
@@ -21,10 +19,6 @@ return {
           local map = function(mode, keys, action, description)
             vim.keymap.set(mode, keys, action, { buffer = bufnr, desc = description })
           end
-
-          map("n", "gS", function()
-            vim.lsp.buf.typehierarchy("supertypes")
-          end, "Go to supertype")
 
           map("n", "<leader>jo", function()
             vim.lsp.buf.code_action({ context = { only = { "source.organizeImports" } }, apply = true })

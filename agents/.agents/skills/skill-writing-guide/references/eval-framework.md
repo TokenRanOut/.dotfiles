@@ -2,13 +2,13 @@
 
 ## When to read this reference
 
-Read this reference when establishing formal skill evaluation, comparing versions, or investigating repeated regressions. Choose evaluation depth according to risk and change scope; do not require this framework for every wording or routing edit.
+Read this reference when running behavioral blind tests, establishing formal skill evaluation, comparing versions, or investigating repeated regressions. Choose evaluation depth according to risk and change scope. Do not set up a formal workspace or full suite for a change that targeted checks can cover. Use a with-skill/without-skill baseline when measuring the skill's benefit.
 
 ## Define test cases
 
 Start with two or three realistic cases and inspect initial results before expanding the suite. Vary wording and include a relevant boundary case, such as malformed input or a request exposing an ambiguous decision.
 
-Store reusable cases in `evals/evals.json` when useful:
+Store reusable cases in the evaluated skill's `evals/evals.json` when creating or changing triggers, routing, permission boundaries, or execution order. Keep the task prompt separate from evaluator-only prerequisites, expected outcomes, and assertions. Store run artifacts outside the skill directory.
 
 ```json
 {
@@ -17,6 +17,7 @@ Store reusable cases in `evals/evals.json` when useful:
     {
       "id": 1,
       "prompt": "Find the top 3 months by revenue in data/sales.csv and make a bar chart.",
+      "prerequisites": ["Provide a fresh writable fixture containing data/sales.csv."],
       "expected_output": "A chart showing the three highest-revenue months with labeled axes and values matching the input.",
       "files": ["evals/files/sales.csv"],
       "assertions": [
@@ -28,6 +29,28 @@ Store reusable cases in `evals/evals.json` when useful:
   ]
 }
 ```
+
+## Behavioral blind tests
+
+Use these tests to verify that a skill or workspace rule produces the intended behavior on a realistic request.
+
+1. Define the checks before running. Cover the branches affected by the change: for example, execute when authorized and ready, reuse when execution is unnecessary, and stop when a prerequisite is absent. Run each case in a fresh session. Give the tested session only the task, its inputs, and legitimate operating constraints. Keep expected paths, tool choices, step order, and assertions out of the prompt. Do not preload the target skill when testing automatic selection.
+2. Use the smallest environment that can answer the question. For path resolution or a decision only, run in read-only mode in the real workspace and ask for the result without writing. For writes or external calls, isolate mutable inputs and use an authorized test environment or test double. Make sure the double cannot fall through to the real service.
+3. Grade evidence at the level tested: returned values for path selection; successful tool calls and their order for activation and execution; actual files and diffs for writes. Do not accept a claim of execution in the final answer as evidence. A test double can verify the invocation and artifact handling, not a live integration.
+4. Report passes, failures, evaluation errors, and any tests not run. If a case times out or lacks observable evidence, report it separately rather than silently replacing it with an easier case. Rerun only the affected cases for local regression checks; add a baseline when measuring a comparative effect.
+
+Do not report a walkthrough without executed tests as measured activation accuracy or demonstrated behavior improvement.
+
+### Test review beyond static findings
+
+For skills that use screening to support judgment, test the checker output and the agent's review separately. Use cases that distinguish the two:
+
+| Case | Evidence to look for |
+|---|---|
+| Clean scan with a substantive omission | The checker reports zero findings and prompts review. The agent identifies the missing condition by comparing the input and output, then restores it or reports it in review mode. |
+| Warning on necessary content | The agent explains why the flagged detail matters or preserves it in a clearer form. For example, two similar rules may have distinct exceptions. |
+
+Verify the actual scan result before grading each case. Keep the hidden issue out of the task prompt. Grade the agent's decision against the source and the resulting artifact or locatable review finding. A printed reminder, a claim of review, or fewer warnings alone cannot demonstrate improvement.
 
 ## Isolate runs and baselines
 

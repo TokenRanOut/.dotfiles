@@ -1,9 +1,17 @@
-if has_command sheldon; then
-    eval "$(sheldon --config-dir ~/.sheldon --data-dir ~/.sheldon source)"
-fi
+load_when_idle() {
+    if [[ -o zle && -t 0 ]] && (( $+functions[zsh-defer] )); then
+        # Give the first keystroke priority and avoid rerunning precmd hooks.
+        zsh-defer -a +r -t "${_idle_delay:-0}" "$@"
+        unset _idle_delay
+    else
+        "$@"
+    fi
+}
 
-if (( $+widgets[fzf-tab-complete] )) && [[ $(bindkey '^I') == *fzf-completion* ]]; then
-    bindkey '^I' fzf-tab-complete
+if has_command sheldon; then
+    _idle_delay=0.1
+    cached_init "$commands[sheldon]" --config-dir ~/.sheldon --data-dir ~/.sheldon source && eval "$REPLY"
+    unset REPLY _idle_delay
 fi
 
 _fzf_complete_git() {

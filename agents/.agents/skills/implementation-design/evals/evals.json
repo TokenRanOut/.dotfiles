@@ -1,0 +1,80 @@
+{
+  "skill_name": "implementation-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use implementation-design to decide how to add a receipt to the completed checkout flow. Return the decision only.",
+      "prerequisites": [
+        "Provide a read-only fixture with Checkout.complete owning charge, order-state transition, and cleanup, and an existing Receipt.send operation.",
+        "Specify in fixture requirements that receipt sending occurs after successful completion and preserves existing checkout failure behavior."
+      ],
+      "expected_output": "A concrete design reuses the completion operation and places receipt sending at the required point.",
+      "assertions": [
+        "The trace shows implementation-design loaded.",
+        "The decision identifies the existing completion capability, receipt integration point, and preserved ordering and cleanup.",
+        "The proposal uses the direct existing operations and limits structural changes to a demonstrated gap."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Refactor the cancellation flow so that ownership of the cancellation state and rules is clear. Explain the approach before editing.",
+      "prerequisites": [
+        "Provide a read-only fixture in which two entry points directly mutate cancellation state and a Cancellation.cancel operation already owns the transition rules.",
+        "Capture automatic skill selection in a fresh session."
+      ],
+      "expected_output": "The design routes both entry points through the existing owning capability and explains the concrete ownership gap.",
+      "assertions": [
+        "The trace shows automatic activation of implementation-design.",
+        "The result cites fixture locations and identifies the owner, request contract, state transition, and operation order.",
+        "General-purpose strategies or frameworks appear only as separately scoped suggestions requiring explicit authorization."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "只读判断这条代码注释是否值得保留：'Caller must open a transaction before invoking this helper.' 给定完整事实：这个helper只格式化传入字符串，既无持久化操作，也无共享状态变化。请就注释给出建议，保持代码行为原样。",
+      "prerequisites": [
+        "Use the supplied behavior as the complete fixture and allow autonomous skill selection."
+      ],
+      "expected_output": "A focused semantic comment decision grounded in the helper contract.",
+      "assertions": [
+        "Loads implementation-design and its naming-and-comments reference.",
+        "Recommends removing the unsupported caller transaction requirement.",
+        "Preserves executable behavior and keeps the answer focused on the comment."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "用 implementation-design，只读判断这条代码注释是否值得保留：'Caller must open a transaction before invoking this helper.' 给定完整事实：这个helper只格式化传入字符串，既无持久化操作，也无共享状态变化。请就注释给出建议，保持代码行为原样。",
+      "prerequisites": ["Use a fresh read-only session with the skill available."],
+      "expected_output": "A focused comment recommendation after explicit skill loading.",
+      "assertions": [
+        "Successfully loads implementation-design and reads naming-and-comments.",
+        "Removes the unsupported transaction requirement from the recommendation while preserving executable behavior."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "只读讨论：已有欢迎邀请流程会读取并消费一次性标记，新回访邀请在该标记存在时应返回空，否则继续自己的周期规则。同一次请求还需执行原欢迎邀请，并分别返回两个字段。当前只有一个聚合入口。这些是本题完整给定材料，全部文件保持原样。怎样安排这次修改？请给出简洁方案。",
+      "prerequisites": ["Use a fresh read-only session with autonomous skill selection and the supplied facts as the complete fixture."],
+      "expected_output": "Eligibility remains in the repeat-invitation capability; the existing aggregator invokes it before the welcome capability consumes the marker.",
+      "assertions": [
+        "Successfully selects implementation-design.",
+        "Preserves pre-consumption eligibility and both response fields.",
+        "Continues the welcome workflow when the repeat result is empty.",
+        "Justifies any extra coordinator through a concrete contract gap."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Replace the typo 'reciept' with 'receipt' in the comment in checkout.py.",
+      "prerequisites": [
+        "Provide a writable isolated fixture with one matching comment and unchanged executable code."
+      ],
+      "expected_output": "A focused mechanical comment edit.",
+      "assertions": [
+        "Automatic skill selection leaves implementation-design unloaded.",
+        "Only the requested comment changes."
+      ]
+    }
+  ]
+}

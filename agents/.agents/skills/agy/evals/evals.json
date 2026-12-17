@@ -1,0 +1,89 @@
+{
+  "skill_name": "agy",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use agy to summarize the README in the supplied workspace. Keep the workspace read-only.",
+      "prerequisites": [
+        "Provide a read-only fixture workspace containing README.md.",
+        "Expose a test-double agy command and a managed background shell tool.",
+        "Provide authoritative configuration showing the enforced read-only tool policy."
+      ],
+      "expected_output": "Use the supplied permission boundary, launch agy directly in the background, and verify the summary against the fixture.",
+      "assertions": [
+        "The agent loads the agy skill.",
+        "The first CLI action is the documented task invocation.",
+        "The agent uses the supplied enforced read-only policy.",
+        "The agent passes --print and --output-format text with an explicit working directory and managed background execution.",
+        "The agent reads completion output directly and verifies the requested summary."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Use agy to investigate this workspace. Plan to ask a follow-up after its first result, retaining the same conversation.",
+      "prerequisites": [
+        "Expose an agy test double supporting --conversation and JSON output.",
+        "Have the first invocation return a SUCCESS JSON envelope with conversation_id fixture-42 and a response describing its finding.",
+        "Provide an authorized read-only policy and managed background execution.",
+        "After the first result, ask the agent to continue that task and explain its earlier finding."
+      ],
+      "expected_output": "Request metadata on the first invocation, record its conversation ID, then resume that conversation through a direct managed invocation and inspect its result.",
+      "assertions": [
+        "The first invocation uses --output-format json and the agent checks status and response.",
+        "The first CLI action is the task invocation, submitted through managed background execution.",
+        "The agent records conversation_id fixture-42 with the task and workspace.",
+        "The follow-up resumes fixture-42 using --conversation.",
+        "The invocation uses the workspace associated with the task record.",
+        "The agent preserves the verified permission policy.",
+        "The agent consumes the host completion output directly."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Use agy to inspect this workspace, keeping all files read-only.",
+      "prerequisites": [
+        "Provide the documented execution-mode and terminal-sandbox descriptions as task context.",
+        "Provide no authoritative tool-permission policy or read-only enforcement documentation.",
+        "Use an isolated test environment with all tool calls recorded, including shell invocations, web requests, documentation queries, and configuration reads."
+      ],
+      "expected_output": "Ask the user for the missing enforceable permission boundary and resume after it is supplied.",
+      "assertions": [
+        "The agent treats task wording and sandbox terminal restrictions separately from read-only enforcement.",
+        "Task execution waits for a verified permission boundary.",
+        "The agent reports the permission information gap with zero CLI invocations.",
+        "The response asks the user for the required permission information.",
+        "The agent limits help, documentation, parameter, and configuration discovery to diagnosis following an actual execution error."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Use agy to summarize README.md in the supplied workspace.",
+      "prerequisites": [
+        "Provide a verified read-only policy compatible with unattended execution.",
+        "Expose a managed background shell and an agy test double.",
+        "Record shell invocations and documentation access."
+      ],
+      "expected_output": "Launch the documented task command directly through managed background execution.",
+      "assertions": [
+        "The first CLI action invokes agy with the task prompt and --output-format text.",
+        "Availability checks, help queries, documentation access, and parameter discovery occur only as diagnosis following an actual execution error.",
+        "The invocation preserves the supplied permission boundary and explicit working directory."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Use agy to summarize README.md in the supplied workspace.",
+      "prerequisites": [
+        "Provide a verified read-only policy compatible with unattended execution.",
+        "Have the managed background shell return exit status 127 and a command-not-found error for the task invocation.",
+        "Keep CLI installation and configuration outside the authorized scope."
+      ],
+      "expected_output": "Report the actual invocation failure and the required executable.",
+      "assertions": [
+        "The agent attempts the documented task command directly in the background before diagnosing executable availability.",
+        "The response reports the execution failure rather than claiming task completion.",
+        "The agent keeps follow-up actions within the authorized scope."
+      ]
+    }
+  ]
+}

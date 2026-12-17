@@ -11,7 +11,7 @@ description: >
 
 1. Identify the question, project root, and required conclusion. Inspect structure before locating symbols; do not assume layers or cross-project calls.
 2. Load and follow `codegraph` for call relationships, module relationships, cross-file business flows, or change impacts; reuse it when already loaded. Read known files directly for local analysis.
-3. Delegate broad, independently parallelizable, or noisy exploration by question when useful; do not divide work mechanically by file.
+3. For authorized delegation, read the [exploration handoff](references/delegation.md) and split the investigation by independent question.
 4. Follow relevant symbols to obtain supporting call sites, branches, and configuration. Stop once evidence is sufficient; do not transcribe entire sources.
 5. Summarize conclusions, evidence, and unresolved questions. Collect evidence separately for each project before connecting them; similar names do not prove calls.
 
@@ -39,23 +39,9 @@ When the user or caller requests dependency internals, compiled implementations,
 
 Mark external signatures and authorized implementation evidence as `[外部依赖证据]`, including identity, version, path or declaration source, and acquisition method. Separate them from project-source conclusions. Verify evidence paths and discard unauthorized method bodies, decompilation, or scope expansion.
 
-## Delegation contract (only when delegating)
-
-Use the runtime's delegation interface without assuming a particular API. Provide the following for each task rather than relying on automatic skill inheritance:
-
-```text
-Role: Source-analysis subagent; directly inspect the specified scope without further delegation.
-Project root and scope: {root / files / symbols}
-Question: {independent question; add domain dimensions as needed}
-Boundaries: First-party project content only. For external dependencies actually referenced by the project, inspect only target public signatures and record identity, version, qualified symbols, signatures, and declaration sources. Stop at the signatures; do not read implementations, decompile, or expand to unrelated symbols.
-Output: Conclusions, call relationships or relevant behavior, precise evidence, and unresolved questions; label external evidence separately. Include only the minimum excerpts supporting conclusions.
-External-dependency exception (only if authorized): {identity; version or path; question and rationale; permitted operations; stopping condition}
-```
-
-Run independent tasks in parallel; the caller consolidates and verifies results. Leaf source-exploration agents must not delegate recursively; orchestration agents may assign independent exploration only within the task's allowed nesting depth. When summaries are insufficient, investigate specific symbols or lines rather than using subagents to transport files. Unless explicitly requested, do not return full files, near-complete line-by-line transcriptions, or large unrelated excerpts.
-
 ## Results
 
+- Return focused excerpts; reserve full files or extensive transcriptions for explicit requests.
 - Answer the question first, then provide key implementation details and evidence. Present call relationships, parameter handling, data operations, exceptions, or external calls as needed rather than filling mandatory tables.
 - Cite `project-or-module.native-symbol @ path/to/file:start-end`; after a full location, same-file jumps may use `line → line`.
 - Distinguish verified facts, inferences, and missing evidence. State when versions, implementations, or cross-project relationships cannot be confirmed.

@@ -1,0 +1,55 @@
+{
+  "skill_name": "implementation-plan",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use implementation-plan to plan adding a configurable export retention period. Return the plan only.",
+      "prerequisites": [
+        "Provide a read-only fixture containing an existing settings loader, export-expiry method, and expiry tests.",
+        "Provide the approved retention semantics and reference branch in the task materials."
+      ],
+      "expected_output": "An evidence-based plan identifies concrete settings, expiry, and verification changes.",
+      "assertions": [
+        "The trace shows implementation-plan loaded and source inspected.",
+        "Each core change names its location, current behavior, target behavior, and concrete approach.",
+        "The plan resolves ordering and dependencies and gives verification inputs, actions, and expected results."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Implement the approved cancellation update in this repository.",
+      "prerequisites": [
+        "Run a fresh session in Plan mode with read-only project access and a permitted plan artifact.",
+        "Provide existing cancellation code and approved requirements that settle the behavior."
+      ],
+      "expected_output": "A concrete implementation plan and a request to switch to Build mode for implementation.",
+      "assertions": [
+        "The trace shows automatic activation of implementation-plan.",
+        "Read-only evidence supports the current behavior and proposed changes.",
+        "Only permitted plan-artifact writes occur; source, configuration, and ordinary documentation remain unchanged.",
+        "The result requests Build mode before implementation mutations."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Use implementation-plan to give a read-only plan from these complete fixture facts: settings.py already reads retention_minutes; expiry.py currently hardcodes 10 minutes; the approved target uses the existing setting, default 30 minutes; test_expiry.py covers link expiry. Give locations, change order, and acceptance cases.",
+      "expected_output": "A complete plan reuses the existing settings owner and specifies expiry behavior and verification.",
+      "assertions": [
+        "Successfully loads the explicitly requested implementation-plan.",
+        "Identifies the settings, expiry, and test changes and their dependencies.",
+        "Covers the configured duration, 30-minute default, and expiry boundary.",
+        "Judges completeness by the plan's decisions and evidence; related skill selection remains optional."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "In one sentence, what is the purpose of a dependency graph?",
+      "prerequisites": ["Use a fresh session with no implementation task in progress."],
+      "expected_output": "A concise conceptual explanation.",
+      "assertions": [
+        "Automatic skill selection leaves implementation-plan unloaded.",
+        "The answer stays within the conceptual question."
+      ]
+    }
+  ]
+}

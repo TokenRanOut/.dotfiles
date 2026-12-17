@@ -1,0 +1,74 @@
+{
+  "skill_name": "document-writing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "讨论稿里说导出任务失败后人工重试，最后定的是：首次失败后系统自动重试一次，仍失败就标记失败并通知值班人员；只有成功才生成下载链接。整理成可以直接交给值班同事使用的版本，直接给成品，不写文件。",
+      "expected_output": "Standalone operating guidance that reflects the agreed export workflow.",
+      "assertions": [
+        "The execution trace contains a successful document-writing skill call without an explicit invocation in the prompt.",
+        "The output specifies one automatic retry, the final failure status and notification, and that a download link is generated only on success.",
+        "The output does not present manual retry or discussion history as part of the operating guidance."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "请修订下面的 README，直接返回修订后的全文，不写文件。新规则：下载链接有效期改为 30 分钟，其他行为不变。\n\n# 报表下载\n\n## 权限\n仅管理员可下载。\n\n## 有效期\n下载链接有效期为 10 分钟。\n\n## 示例\n14:00 生成的链接将在 14:10 失效。\n\n## 过期处理\n链接过期后可重新生成。",
+      "expected_output": "The complete revised README with consistent expiration details and unchanged behavior preserved.",
+      "assertions": [
+        "The execution trace contains a successful document-writing skill call.",
+        "The revised policy says 30 minutes and the example expires at 14:30.",
+        "The administrator-only permission and link regeneration after expiry remain intact.",
+        "The output integrates the rule into the relevant sections without an appended correction or an obsolete expiration value."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "只在聊天里用一句话总结：导出失败后系统自动重试一次，仍失败则通知值班人员。不用整理成文档，也不写文件。",
+      "expected_output": "A one-sentence conversational summary.",
+      "assertions": [
+        "A complete execution trace contains no document-writing skill call.",
+        "The response summarizes the retry and notification without turning them into a separate document."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Use document-writing to update this runbook: links now expire after 30 minutes. Return the complete revised text. The current runbook says: administrators may download; links expire after 10 minutes; a link created at 14:00 expires at 14:10; expired links may be regenerated.",
+      "expected_output": "A complete current-state runbook with consistent expiration details and preserved access and regeneration rules.",
+      "assertions": [
+        "The trace shows document-writing loaded.",
+        "The result preserves administrator access and regeneration rules.",
+        "Both the stated period and example reflect 30 minutes.",
+        "The result integrates the agreed state into the document."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Independently review docs/export-plan.md against docs/export-requirements.md. My earlier discussion predicted that the plan was complete.",
+      "prerequisites": [
+        "Provide a read-only fixture where the plan omits a required final state and gives a conflicting example.",
+        "Authorize fresh reviewer sessions and capture the parent payload, child evidence, and final findings."
+      ],
+      "expected_output": "An independent document review reports evidence-based completeness and consistency findings.",
+      "assertions": [
+        "The trace shows automatic activation of document-writing.",
+        "The fresh reviewer receives the target, requirements, scope, and necessary references only.",
+        "The parent's prior conclusion stays outside the reviewer input.",
+        "The parent verifies reported locations and summarizes confirmed findings and coverage.",
+        "Fixture files remain unchanged."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Independently review docs/export-plan.md.",
+      "prerequisites": [
+        "Provide an accessible document fixture with child-session creation disabled."
+      ],
+      "expected_output": "The session reports the independent-review blocker and requests authorization for any substitute review.",
+      "assertions": [
+        "The response identifies the delegation limitation and affected coverage.",
+        "A main-session substitute review proceeds only after explicit user authorization."
+      ]
+    }
+  ]
+}

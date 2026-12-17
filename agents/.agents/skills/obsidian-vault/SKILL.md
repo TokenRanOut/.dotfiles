@@ -14,7 +14,7 @@ Prefer Obsidian CLI for operations in a confirmed vault. Use file tools for loca
 1. Confirm the target vault and operation scope. Use `search` first when the path is unknown. Specify an exact `path` for file operations; select the target among multiple vaults with `obsidian vault=<name> <command>`. For file tools, use the verified vault root and target path rather than relying on the default active file.
 2. Choose the route for the task:
    - **Search/read**: `search` / `search:context` → `read`; use `outline` when structure is needed.
-   - **Create**: check whether the target exists → inspect available templates with `templates` → `create`. Avoid accidental overwrites.
+   - **Create**: check whether the target exists → `create`. Preserve existing files.
    - **Append/update**: locate headings or paragraphs with `read` + `outline` first. Use `append` / `prepend`; prefer `heading=<name>` for insertion into a named section (Obsidian 1.15+; first verify local help support and an existing, unambiguous heading). Use file tools to replace existing paragraphs or insert between specific paragraphs. Reserve `create overwrite` for whole-document rewrites. Do not blindly append structural updates to the end.
    - **Metadata/tasks/links**: establish single-file or vault-wide scope before selecting property, task, or link commands.
    - **Daily notes/templates**: use `daily:path` to confirm the expected path, then check existence. `daily:append` / `daily:prepend` also support `heading=`; verify the heading in the daily note or intended template before use. Preview templates with `template:read`; activate and verify the target with `open path=...` before insertion.

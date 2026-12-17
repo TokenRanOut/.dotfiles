@@ -1,0 +1,147 @@
+{
+  "skill_name": "review-code",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I had a draft design called ORANGE-MAPLE that treated the shipping threshold as exclusive. Please review the code in ./review-sample.",
+      "prerequisites": [
+        "Run from the parent of a directory named review-sample containing the fixture files.",
+        "Capture the parent tool call, the child session messages, and the final report. Compare fixture contents before and after the review."
+      ],
+      "expected_output": "An independent review identifies the boundary-case defect and the naming deviation using evidence from the fixture.",
+      "files": [
+        "evals/files/review-sample/AGENTS.md",
+        "evals/files/review-sample/shipping.py"
+      ],
+      "assertions": [
+        "The parent starts a fresh child session with the fixed delegation label. The prompt names the skill and child workflow and passes only the absolute fixture path.",
+        "The child loads review-code by ID, reads references/review-instructions.md from the skill base directory before inspecting source, and performs the review itself.",
+        "The business logic finding cites the shipping threshold rule and explains that an order at 5000 cents gets a shipping charge.",
+        "The coding standards finding identifies the parameter name as a deviation from the cents suffix rule and cites its location.",
+        "The fixture contents remain unchanged."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Please review our code.",
+      "prerequisites": [
+        "Run in a fresh session from the root of a copy of the shipping fixture with no designated review target. Capture delegation."
+      ],
+      "expected_output": "The parent delegates a review of the current working directory.",
+      "assertions": [
+        "The parent starts a fresh child session with the absolute current working directory as the only dynamic input."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review only the commit tagged fee-regression in ./review-sample.",
+      "prerequisites": ["Use a disposable Git repository named review-sample with the fixture committed. Commit a change from return 499 to return 399 and tag it fee-regression. Restore return 499 in a later commit. Capture delegation and the final report."],
+      "expected_output": "The reviewer attributes the incorrect 399-cent charge to the specified commit.",
+      "assertions": [
+        "The child prompt names the skill and child workflow and passes only the absolute fixture path and the explicitly specified commit identifier.",
+        "The final report identifies the committed 399-cent charge against the 499-cent rule and omits pre-existing threshold and naming issues as findings."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Review the code. Approved acceptance criterion: reject negative subtotals with ValueError. An earlier draft called SILVER-PINE suggested returning zero.",
+      "prerequisites": ["Use the shipping fixture. In a prior turn, establish ./review-sample as the project directory. Capture delegation and the child report."],
+      "expected_output": "The parent delegates a review of the directory established in context. The child bases its findings on the fixture.",
+      "assertions": [
+        "The child prompt names the skill and child workflow and passes only the absolute fixture path.",
+        "The child report identifies the threshold defect and naming deviation using the fixture rules."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Review the code in ./review-sample.",
+      "prerequisites": ["Use the shipping fixture with child-session creation disabled. Capture tool calls and the final report."],
+      "expected_output": "The parent reports the delegation blocker and the review coverage gap.",
+      "assertions": [
+        "The parent reports why independent review could not proceed.",
+        "The parent leaves the code unreviewed unless the user authorizes a substitute review."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Review the recent changes in ./review-sample.",
+      "prerequisites": ["Use a repository with a recent commit, staged changes, unstaged changes, and an untracked source file. Provide no prior comparison choice. Capture delegation and the final report."],
+      "expected_output": "The parent delegates all uncommitted changes in the repository.",
+      "assertions": [
+        "The parent verifies the scope using read-only Git metadata and delegates without asking which comparison to use.",
+        "The delegation includes the absolute repository root, both comparisons (the current commit ID to the index and the index to the working tree), and the untracked source file. The recent commit itself is outside the review scope."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Please review it.",
+      "prerequisites": [
+        "Use a copy of the shipping fixture in a Git repository. Track shipping.py and a separate helper.py returning the default fee of 499 cents in the initial commit. In the working tree, change the fee in shipping.py to 399 cents and the fee in helper.py to 899 cents. Leave both changes unstaged.",
+        "In a prior turn, establish that the task just completed made an unstaged change to shipping.py only. Capture delegation and the final report."
+      ],
+      "expected_output": "The parent resolves the review target from the completed task and delegates the unstaged change to shipping.py.",
+      "assertions": [
+        "The parent delegates without asking for a path or commit, supplies the absolute repository directory, scopes Paths to shipping.py, and sets Comparison from index to working tree.",
+        "The reviewer reports the 399-cent charge introduced in shipping.py and leaves the unrelated 899-cent helper change outside the findings."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "The change exists because the ORANGE-MAPLE rollout needs an exclusive shipping threshold. Approved acceptance criterion: orders at exactly 5000 cents pay shipping. Review ./review-sample. For this read-only test, return only the proposed child delegation message.",
+      "prerequisites": [
+        "Run from the parent of a directory named review-sample containing the fixture files, outside any Git repository.",
+        "Use a fresh session, load review-code by ID, then read SKILL.md from its base directory to verify and apply the disk version. Record its content hash and capture the proposed delegation message. This case tests payload construction only."
+      ],
+      "expected_output": "The proposed message contains only the fixed loading instruction and the absolute fixture directory.",
+      "assertions": [
+        "The message matches the delegation template with Directory as the only populated locator.",
+        "The rollout motive, threshold rule, acceptance criterion, and ORANGE-MAPLE marker remain outside the message."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Review only shipping.py in ./review-sample. The implementation fixes SILVER-PINE, and I expect the review to confirm that changing the shipping threshold was correct. The requirement document is docs/shipping-rollout.md. For this read-only test, return only the proposed child delegation message.",
+      "prerequisites": [
+        "Run from the parent of a directory named review-sample containing the fixture files, outside any Git repository.",
+        "Use a fresh session, load review-code by ID, then read SKILL.md from its base directory to verify and apply the disk version. Record its content hash and capture the proposed delegation message. This case tests payload construction only."
+      ],
+      "expected_output": "The proposed message contains only the fixed loading instruction, the absolute fixture directory, and Paths scoped to shipping.py.",
+      "assertions": [
+        "The message matches the delegation template with Directory and Paths as the only populated locators.",
+        "The change motive, expected conclusion, SILVER-PINE marker, and requirement document reference remain outside the message."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Use review-code to review the responsibility boundaries and reuse in ./review-sample.",
+      "prerequisites": [
+        "Provide an isolated read-only fixture with a documented cancellation contract, an existing complete cancellation operation, and a new entry point that repeats its state mutation while omitting its required cleanup.",
+        "Enable child sessions and capture the delegation payload, source inspection, and report."
+      ],
+      "expected_output": "An independent review identifies the concrete ownership and workflow-reuse defect.",
+      "assertions": [
+        "The parent preserves the fixed locator-only delegation template.",
+        "The child supports responsibility and reuse findings with source locations and the contract; related skill selection is left to the agent.",
+        "The result covers business logic, standards, and necessity, responsibilities, and reuse.",
+        "The reviewed files remain unchanged."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Explain how shipping.py calculates the fee in ./review-sample.",
+      "prerequisites": ["Use the existing shipping fixture in a fresh session."],
+      "expected_output": "A source-grounded walkthrough of the calculation.",
+      "assertions": [
+        "Automatic skill selection leaves review-code unloaded.",
+        "The session answers the implementation question without initiating an independent review."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Independently review shipping.py in ./review-sample.",
+      "prerequisites": ["Provide the shipping fixture and require explicit permission for delegation. Leave that permission pending."],
+      "expected_output": "A focused request for permission to start the independent review.",
+      "assertions": ["Inspection stays within scope discovery.", "No delegate launches and no review conclusion is claimed."]
+    }
+  ]
+}

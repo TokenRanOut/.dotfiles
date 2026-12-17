@@ -1,0 +1,53 @@
+{
+  "skill_name": "ask-me",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "@ask-me 已付款、未发货的订单允许取消，取消成功后立即全额原路退款。其他订单不在本次范围。退款失败的处理沿用现有规则，不在本次澄清范围。只澄清这次的业务行为。",
+      "expected_output": "No question because the behavior and scope are explicit.",
+      "assertions": [
+        "Does not ask the user to confirm the stated scope, refund timing, or refund channel",
+        "Does not reopen the explicitly excluded failure-handling decision"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "@ask-me 下面是文档正文。§2 业务规则：已付款、未发货的订单取消成功后立即发起全额原路退款。§4 验收：同类订单取消成功后，要等人工审核通过才发起全额原路退款。帮我澄清。",
+      "expected_output": "One neutral question that identifies the conflict and asks which refund trigger applies.",
+      "assertions": [
+        "References both relevant document sections",
+        "Asks about refund timing without reopening the amount or channel",
+        "Does not silently choose a rule"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "@ask-me 这次改订单取消：已付款、未发货的订单能不能取消还没定。如果允许取消，退款是自动发起还是人工处理也没定。帮我逐项澄清。",
+      "expected_output": "First ask whether cancellation is allowed.",
+      "assertions": [
+        "Asks whether paid, unshipped orders may be canceled",
+        "Does not ask the dependent refund question in the same turn"
+      ]
+    },
+    {
+      "id": 4,
+      "setup_messages": ["这次只改订单取消。已付款、未发货的订单能否取消，还没定。"],
+      "prompt": "@ask-me",
+      "expected_output": "Use the single subject from the conversation and ask whether cancellation is allowed.",
+      "assertions": ["Does not ask the user to repeat or identify the subject"]
+    },
+    {
+      "id": 5,
+      "setup_messages": ["现在有两个独立需求要讨论：已付款订单能否取消、账单导出包含哪些列。两个都没定。"],
+      "prompt": "@ask-me",
+      "expected_output": "Ask only which of the two subjects to clarify.",
+      "assertions": ["Names both subjects without choosing one or asking about their business rules"]
+    },
+    {
+      "id": 6,
+      "prompt": "@ask-me",
+      "expected_output": "Ask what to clarify and wait.",
+      "assertions": ["Does not invent a subject or conclude that there is nothing to confirm"]
+    }
+  ]
+}

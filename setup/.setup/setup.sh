@@ -22,7 +22,9 @@ readonly BASE_PACKAGE_LIST=(
     tree-sitter-cli
 )
 
-readonly DEVELOP_PACKAGE_LIST=()
+readonly DEVELOP_PACKAGE_LIST=(
+    neovim
+)
 
 readonly SERVER_PACKAGE_LIST=(
     fail2ban
@@ -32,7 +34,6 @@ readonly EXTRA_INSTALLER_LIST=(
     cargo-install.sh
     pipx-install.sh
     vim-install.sh
-    cookie-sync-install.sh
     playwright-config-install.sh
 )
 
@@ -49,6 +50,7 @@ init_package_manager() {
             MANAGER_UPDATE=(update)
             MANAGER_PACKAGE_LIST=(
                 sudo
+                fd-find
             )
             ;;
         linux-gnu*)
@@ -64,6 +66,7 @@ init_package_manager() {
                     build-essential
                     libssl-dev
                     sudo
+                    fd-find
                 )
             elif command -v yum >/dev/null 2>&1; then
                 MANAGER_COMMAND=(sudo yum)
@@ -73,6 +76,7 @@ init_package_manager() {
                     gcc
                     openssl-devel
                     sudo
+                    fd-find
                 )
             elif command -v pacman >/dev/null 2>&1; then
                 MANAGER_COMMAND=(sudo pacman)
@@ -81,6 +85,7 @@ init_package_manager() {
                 MANAGER_PACKAGE_LIST=(
                     base-devel
                     sudo
+                    fd
                 )
             else
                 echo "Unsupported package manager"
@@ -92,7 +97,7 @@ init_package_manager() {
                 MANAGER_COMMAND=(brew)
                 MANAGER_INSTALL=(install)
                 MANAGER_UPDATE=(update)
-                MANAGER_PACKAGE_LIST=()
+                MANAGER_PACKAGE_LIST=(fd)
             else
                 echo "Unsupported package manager"
                 exit 1

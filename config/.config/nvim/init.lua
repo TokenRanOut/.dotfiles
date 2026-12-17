@@ -1,9 +1,6 @@
-vim.opt.number = true
-vim.opt.signcolumn = "yes"
-vim.opt.undofile = true
-vim.opt.scrolloff = 5
-vim.opt.foldlevel = 99
-vim.opt.foldlevelstart = 99
+if vim.fn.has("nvim-0.12") == 0 then
+  vim.notify("The reading editor requires Neovim 0.12 or newer.", vim.log.levels.WARN)
+  return
+end
 
-require("config.lsp")
-require("config.lazy")
+require("editor").setup()

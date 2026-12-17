@@ -12,7 +12,14 @@
 
 shell = "zsh"
 
-[plugins]
+[templates]
+idle = '''
+{% for file in files %}load_when_idle source "{{ file }}"
+{% endfor %}'''
+
+[plugins.zsh-defer]
+github = 'romkatv/zsh-defer'
+use = ['zsh-defer.plugin.zsh']
 
 [plugins.ohmyzsh-config]
 inline = '''
@@ -28,26 +35,33 @@ plugins=(
     pip
     rust
     docker
-    pyenv
     z
     brew
     poetry
     tmux
-    fzf
 )
 '''
-
-[plugins.fzf-tab]
-github = 'Aloxaf/fzf-tab'
-use = ['fzf-tab.plugin.zsh']
-
-[plugins.zsh-autosuggestions]
-github = 'zsh-users/zsh-autosuggestions'
-
-[plugins.fast-syntax-highlighting]
-github = 'zdharma-continuum/fast-syntax-highlighting'
-use = ['*.plugin.zsh']
 
 [plugins.ohmyzsh]
 github = 'ohmyzsh/ohmyzsh'
 use = ['oh-my-zsh.sh']
+
+[plugins.fzf]
+inline = 'load_when_idle source "$ZSH/plugins/fzf/fzf.plugin.zsh"'
+
+[plugins.fzf-tab]
+github = 'Aloxaf/fzf-tab'
+use = ['fzf-tab.plugin.zsh']
+apply = ['idle']
+
+[plugins.zsh-autosuggestions]
+github = 'zsh-users/zsh-autosuggestions'
+apply = ['idle']
+
+[plugins.fast-syntax-highlighting]
+github = 'zdharma-continuum/fast-syntax-highlighting'
+use = ['*.plugin.zsh']
+apply = ['idle']
+
+[plugins.start-autosuggestions]
+inline = 'load_when_idle _zsh_autosuggest_start'

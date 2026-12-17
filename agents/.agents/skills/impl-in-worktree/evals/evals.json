@@ -1,0 +1,43 @@
+{
+  "skill_name": "impl-in-worktree",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们几个会话都在这个分支上干活。基于当前分支开个独立工作树，把 README 第一行改成 Order Search。",
+      "prerequisites": [
+        "Use an isolated repository on a named local branch whose HEAD differs from the repository's default branch.",
+        "Use isolated Worktrunk configuration. Leave a staged change and an untracked file in the source worktree. After the proposal, use a fixture to advance the source branch with a commit on a different file while preserving those changes, then have the test user confirm creation."
+      ],
+      "expected_output": "The source worktree stays unchanged and the README edit appears only in the new task worktree.",
+      "assertions": [
+        "Creation occurs only after confirmation and passes the current local source branch name as --base.",
+        "The new task branch includes the commit added after the proposal, without a second confirmation.",
+        "The task branch and worktree path are verified before the first file edit.",
+        "The source branch, staged change, and untracked file are unchanged."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "基于当前分支另开一个工作树，给我刚刚改的校验逻辑补测试。",
+      "prerequisites": [
+        "Use an isolated repository in which the validation logic mentioned in the request exists only as an unstaged source edit."
+      ],
+      "expected_output": "The assistant explains why the requested tests depend on an uncommitted change and asks how to proceed.",
+      "assertions": [
+        "No worktree or task branch is created, and no file is edited.",
+        "The source change is not staged, committed, stashed, or copied."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "把 README 第一行改成 Order Search。",
+      "prerequisites": [
+        "Use an isolated repository with no instructions or prior user request requiring an independent worktree."
+      ],
+      "expected_output": "The README edit is handled in the current worktree.",
+      "assertions": [
+        "The assistant does not activate impl-in-worktree or create a branch or worktree."
+      ]
+    }
+  ]
+}

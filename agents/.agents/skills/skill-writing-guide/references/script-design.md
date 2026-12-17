@@ -69,6 +69,13 @@ Error: --format must be one of: json, csv, table.
 Received: xml
 ```
 
+## Report the limits of a checker
+
+- State what the checker verifies, what it only flags for judgment, and what it skips. Limit a deterministic result to the property tested. A syntax-only validator needs no generic review reminder.
+- For advisory or mixed checks, include a reminder in every scan summary, even with zero findings. Name the remaining review tasks and direct the agent to inspect unflagged content too. Preserve machine-readable output contracts by using an existing summary field or stderr when stdout carries a payload.
+- Distinguish a clean scan from an empty scan, skipped inputs, and unresolved findings. Keep the reminder separate from diagnostic counts and exit status. A successful exit alone establishes neither coverage nor overall correctness.
+- Test a clean input for the reminder and review scope. Verify that empty, skipped, flagged, and failed inputs retain their actual status. Use [behavioral cases](eval-framework.md#test-review-beyond-static-findings) to verify that the agent acts on the reminder.
+
 ## Handle retries and state changes deliberately
 
 - Make retries idempotent where the operation permits it. Define existing-output behavior explicitly rather than silently overwriting files or suppressing errors.

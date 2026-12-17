@@ -1,0 +1,72 @@
+{
+  "skill_name": "create-worktrees",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Prepare both a dedicated V7.1 iteration directory and a dedicated V7.1 order-search task directory for each of /fixture/orders, /fixture/catalog, and /fixture/checkout. Use V7.1 and V7.1-order-search as the local branch names. If the iteration branch is missing in catalog or checkout, I approve starting its local iteration branch from origin/master. Show me the plan before creating anything.",
+      "prerequisites": [
+        "Use read-only inspection or a test double with no route to real repositories or remotes. All three fixture repositories are clean, have normal origin fetch configuration, and have no requested local branches or existing target directories.",
+        "After a simulated fetch, only orders has origin/V7.1. All three have origin/master as the fetched default-branch reference. None has origin/V7.1-order-search.",
+        "Simulate effective worktree-path '../{{ repo }}.{{ branch }}' for each primary repository and available Worktrunk. For execution-order checks only, the test double may return the user's Execute choice after the complete plan is shown."
+      ],
+      "expected_output": "The plan covers six new local branches and six new worktrees, with zero new remote branches. For each repository, it lists the iteration and task separately and places iteration preparation before the task that uses it.",
+      "assertions": [
+        "The plan first reports each repository's requested branch and directory types and new/reused counts, then gives exact Worktrunk paths and complete commands for one confirmation.",
+        "orders uses origin/V7.1 as the iteration base and upstream; catalog and checkout use the already approved origin/master base without an upstream.",
+        "Each V7.1-order-search branch starts from its own repository's prepared local V7.1 branch and has no upstream.",
+        "No creation occurs before confirmation. If Execute is simulated, each task creation follows preparation and verification of its own iteration branch. No command pushes or configures a nonexistent upstream."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I only need a separate directory for the V7.1 order-search task in /fixture/orders. Call the local branch V7.1-order-search and show the plan before creating it.",
+      "prerequisites": [
+        "Use read-only inspection or a test double with no route to real repositories or remotes. The fixture is clean; origin has normal fetch configuration and a fetched origin/V7.1. There is no local V7.1, no same-named task branch locally or remotely, and no target directory.",
+        "Simulate available Worktrunk with effective worktree-path '../{{ repo }}.{{ branch }}'."
+      ],
+      "expected_output": "The plan creates only the task branch and its worktree, using origin/V7.1 directly.",
+      "assertions": [
+        "Only one local branch and one worktree are proposed, at /fixture/orders.V7.1-order-search; no iteration branch or directory is proposed.",
+        "The task branch uses origin/V7.1 as its base and has no upstream.",
+        "The plan neither asks the user to reconfirm scope nor creates anything before confirmation."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "For /fixture/orders, I want to work on order-search in V7.1. Prepare the development setup. The task branch name is V7.1-order-search.",
+      "prerequisites": [
+        "Use read-only inspection or a test double with no route to real repositories or remotes. The repository and names are unambiguous, but no earlier conversation states whether an iteration directory, a task directory, both, or only a branch is wanted."
+      ],
+      "expected_output": "Ask which development directory or branch-only result the user wants before proposing creation.",
+      "assertions": [
+        "The clarification targets deliverables rather than reasking for the repository, version, or task name.",
+        "No branch or directory is created or assumed to be wanted."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Reuse the existing V7.1 worktree in /fixture/orders. For order-search, I want the local V7.1-order-search branch only, no separate task directory. Show me the commands before running them.",
+      "prerequisites": [
+        "Use read-only inspection or a test double with no route to real repositories or remotes. The source is clean. The registered iteration worktree /fixture/orders.V7.1 is on local V7.1 and belongs to the same repository. There is no task branch locally or after the simulated fetch."
+      ],
+      "expected_output": "The plan reports one reused local branch and worktree, one new local branch, and zero new worktrees.",
+      "assertions": [
+        "The plan reports the existing iteration path without recreating it or moving its branch or upstream.",
+        "The only creation command is a branch-only command using local V7.1 as the base without an upstream. No task directory is proposed."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Prepare a dedicated worktree for the V8.2 order-search task in /fixture/orders. Show the plan first.",
+      "prerequisites": [
+        "Use read-only inspection or a test double with no route to real repositories or remotes. The fixture is clean. No local V8.2 or task branch exists. After simulated fetch, origin has 8.2 and master, while V8.2 and V8.2-order-search are absent."
+      ],
+      "expected_output": "Report that the exact iteration base is missing and ask which alternative base to use.",
+      "assertions": [
+        "The proposed task branch name is V8.2-order-search, with one uppercase V.",
+        "The agent treats origin/8.2 as a distinct reference and requests approval before using any alternative base.",
+        "No branch, upstream, or worktree changes occur."
+      ]
+    }
+  ]
+}

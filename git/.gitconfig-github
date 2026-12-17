@@ -1,11 +1,7 @@
-[user]
-	email = yejun.code@gmail.com
-	name = Ye Jun
-	signingkey = CA553E41637B4C78
+[include]
+	path = .gitconfig-github.local
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
-[commit]
-	gpgsign = true

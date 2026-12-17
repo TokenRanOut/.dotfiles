@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+set -eo pipefail
+
+# The hooks directory is global; only check this checkout and its worktrees.
+common_dir=$(git rev-parse --git-common-dir)
+[[ "$common_dir" -ef "$HOME/.dotfiles/.git" ]] || exit 0
+
+if [[ -n "$(git ls-files --cached --ignored --exclude-from=.gitignore)" ]]; then
+  echo 'Private or ignored files are tracked. Check git ls-files -ci --exclude-from=.gitignore.' >&2
+  exit 1
+fi
+
+# Inspect added lines only. Never print the matching contents.
+git diff --cached --no-ext-diff --no-textconv --no-color -U0 -- |
+  LC_ALL=C awk '
+    /^\+\+\+ / { file = substr($0, 5); next }
+    /^\+/ {
+      if ($0 ~ /-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----/ ||
+          $0 ~ /(gh[pousr]_|github_pat_|sk-|glpat-|xox[baprs]-)[A-Za-z0-9_-]{20,}/ ||
+          $0 ~ /(AKIA|ASIA)[A-Z0-9]{16}/ ||
+          $0 ~ /"cookies"[[:space:]]*:[[:space:]]*\[[[:space:]]*\{/ ||
+          tolower($0) ~ /(password|api[_-]?key|access[_-]?token|client[_-]?secret)["\047]?[[:space:]]*[:=][[:space:]]*["\047]?[a-z0-9_+\/=-]{16,}/) {
+        if (!seen[file]++) print "Possible credential in " file
+        failed = 1
+      }
+    }
+    END { exit failed }
+  ' >&2

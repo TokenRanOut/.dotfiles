@@ -2,3 +2,27 @@
 **/.DS_Store
 **/skills/company
 /config/.playwright/cli.config.json
+
+# Machine-local identities and credentials
+/git/.gitconfig.local
+/git/.gitconfig-*
+!/git/.gitconfig-github
+/config/.config/opencode/opencode.json
+/config/.config/opencode/opencode.jsonc
+.env
+.env.*
+!.env.example
+!.env.template
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Browser authentication exports
+storage-state.json
+.storage-state.json.*
+cookies.json
+cookies.txt
+playwright/.auth/

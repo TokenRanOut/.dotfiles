@@ -7,6 +7,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 BASE_RUST_PACKAGE_LIST=(
     sheldon
     fnm
+    worktrunk
 )
 
 DEVELOP_RUST_PACKAGE_LIST=(
