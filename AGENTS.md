@@ -6,7 +6,8 @@ Each top-level directory is a **stow package** whose contents get symlinked into
 - The directory name is the package name; the internal path relative to that dir is the target location under `$HOME`.
   - e.g. `zsh/.zshrc` → `~/.zshrc`
 - `stow` automatically ignores `.DS_Store` via `~/.stow-global-ignore`.
-- Run `dotfile stow` (from `script/.script/bin/dotfile`) to re-stow after making changes.
+- Keep target directories real and symlink individual files. `stowignore/.stowrc` disables tree folding; installation commands must also pass `--no-folding` before `~/.stowrc` exists.
+- Run `dotfile stow` (from `script/.script/bin/dotfile`) after adding, removing, or renaming files. `dotfile update` re-stows after a successful pull.
 
 ## Install & setup
 

@@ -5,12 +5,13 @@ readonly USAGE="Usage: ${0##*/} [update|stow|install <dev|server>]"
 update_dotfiles() {
     cd "$HOME/.dotfiles" || return 1
     git pull --ff-only || return 1
-    cd - >/dev/null
+    cd - >/dev/null || return 1
+    stow_dotfiles
 }
 
 stow_dotfiles() {
     cd "$HOME/.dotfiles" || return 1
-    stow --ignore=".DS_Store" -S */ || return 1
+    stow --no-folding --ignore=".DS_Store" -R */ || return 1
     cd - >/dev/null
 }
 

@@ -15,11 +15,16 @@ install_sdkman() (
     cp -Rn "$staging/sdkman/." "$SDKMAN_DIR/"
 )
 
+# Expand legacy Stow links before the installer writes runtime files.
+if [[ -L "$SDKMAN_DIR" || -L "$SDKMAN_DIR/etc" || ! -f "$SDKMAN_DIR/etc/config" ]]; then
+    stow --no-folding -d "$HOME/.dotfiles" -t "$HOME" -R sdkman || exit 1
+    if [[ -L "$SDKMAN_DIR" || -L "$SDKMAN_DIR/etc" ]]; then
+        echo "Cannot install SDKMAN through a directory symlink: $SDKMAN_DIR or $SDKMAN_DIR/etc" >&2
+        exit 1
+    fi
+fi
 if [[ ! -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
     install_sdkman || exit 1
-fi
-if [[ ! -f "$SDKMAN_DIR/etc/config" ]]; then
-    stow -d "$HOME/.dotfiles" -t "$HOME" -S sdkman || exit 1
 fi
 
 source "$SDKMAN_DIR/bin/sdkman-init.sh" || exit 1
