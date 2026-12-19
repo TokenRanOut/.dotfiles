@@ -4,7 +4,6 @@
 
 Each top-level directory is a **stow package** whose contents get symlinked into `$HOME`.
 - The directory name is the package name; the internal path relative to that dir is the target location under `$HOME`.
-  - e.g. `config/.config/opencode/AGENTS.md` → `~/.config/opencode/AGENTS.md`
   - e.g. `zsh/.zshrc` → `~/.zshrc`
 - `stow` automatically ignores `.DS_Store` via `~/.stow-global-ignore`.
 - Run `dotfile stow` (from `script/.script/bin/dotfile`) to re-stow after making changes.
@@ -25,17 +24,12 @@ Each top-level directory is a **stow package** whose contents get symlinked into
 - `git/.gitconfig` — global git config with `includeIf` conditional includes
 - `vim/.vimrc`, `tmux/.tmux.conf`, `screen/.screenrc` — tool configs
 - `script/.script/bin/` — custom utility scripts
-- `config/.config/opencode/` — OpenCode AI config and instructions
 - `agents/.agents/skills/` — shared agent skills
 
 ## Git quirks
 
 - `git/.gitconfig` loads per-org configs via `includeIf "gitdir:…"`. Edit the conditional paths with care — matching is based on absolute filesystem paths.
 - Git LFS is enabled for `*.jar` files (see `.gitattributes`).
-
-## OpenCode config
-
-OpenCode instructions are at `config/.config/opencode/AGENTS.md` and are stowed to `~/.config/opencode/AGENTS.md`. Shared skills live in `agents/.agents/skills/` and are stowed to `~/.agents/skills/`, which OpenCode discovers automatically and other compatible agents can also use.
 
 ## Website
 

@@ -1,5 +1,11 @@
 # Global Agent Rules
 
+## Scope and Applicability
+
+- Keep global rules broadly applicable across tools, environments, and projects.
+- Apply capability-dependent rules only when the relevant capabilities and permissions are available.
+- Place specialized rules at the most appropriate scope where they apply. Keep broader guidance general and narrower guidance specific.
+
 ## Output
 
 - Always reply to users in Chinese.
@@ -29,12 +35,13 @@
 - Prefer `SELECT`, `DESCRIBE`, `EXPLAIN`, and metadata inspection for diagnostics.
 - Execute potentially destructive SQL only within explicit user authorization. Include a scoped `WHERE` clause where applicable, a preview `SELECT`, backup recommendations, and transaction guidance.
 - Check the active mode and permissions before every mutation. Tool availability establishes capability; the active mode and authorization establish permission.
-- In Plan mode, use read-only investigation and permitted plan-artifact updates. Make source, configuration, documentation, and other implementation changes in Build mode. For implementation requests received in Plan mode, present the proposed changes and ask the user to switch to Build mode.
+- In read-only or planning contexts, limit work to investigation and explicitly permitted planning artifacts. Before implementation, ensure the current context allows changes. If it does not, explain the proposed changes and ask the user to enable an appropriate mode.
 
 ## Execution Discipline
 
 - Run independent tool calls in parallel and dependent steps in order.
-- Delegate tasks to subagents by default.
-- Keep full-context decisions, cross-task judgment, integration, and final acceptance in the main session. Verify delegated results against evidence. Conduct independent reviews in fresh context with the applicable review scope and evidence.
+- Delegate ordinary assignments by default when delegation is available. Start independent sessions only at the user's explicit request or with their explicit approval of a workflow that identifies those sessions.
+- Keep coordination, integration, and final acceptance with the agent responsible for the original request.
+- Preserve full-context decisions and cross-task judgment. Verify delegated results against evidence. Conduct independent reviews in a fresh context with clearly defined scope and evidence.
 - After changes, run the narrowest relevant checks.
-- Store temporary verification scripts, snapshots, and logs in the approved system temporary directory; clean up agent-created copies after verification. Keep ordinary build outputs in the project's prescribed directories.
+- Store temporary verification scripts, snapshots, and logs in the designated temporary directory. Clean up agent-created copies after verification. Keep ordinary build outputs in the project's prescribed directories.

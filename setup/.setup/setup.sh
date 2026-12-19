@@ -117,6 +117,9 @@ install_packages() {
     case "$profile" in
         "dev")
             all_package_list+=("${DEVELOP_PACKAGE_LIST[@]}")
+            if [[ $OSTYPE == linux-gnu* ]]; then
+                all_package_list+=(zip unzip)
+            fi
             ;;
         "server")
             all_package_list+=("${SERVER_PACKAGE_LIST[@]}")
@@ -154,7 +157,14 @@ init_package_manager
 init_sheldon || exit 1
 PROFILE="${1:-}"
 install_packages "$PROFILE" || exit 1
+if [[ $PROFILE == dev && ( $OSTYPE == linux-gnu* || $OSTYPE == darwin* ) ]]; then
+    bash "$(dirname "$0")/installer/sdkman-install.sh" || exit 1
+fi
 for installer in "${EXTRA_INSTALLER_LIST[@]}"; do
     bash "$(dirname "$0")/installer/$installer" "$PROFILE" || exit 1
 done
+if [[ $PROFILE == dev && ( $OSTYPE == linux-gnu* || $OSTYPE == darwin* ) ]]; then
+    bash "$(dirname "$0")/installer/node-install.sh" || exit 1
+    bash "$(dirname "$0")/installer/opencode-install.sh" || exit 1
+fi
 stow_dotfiles || exit 1

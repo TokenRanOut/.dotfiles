@@ -10,7 +10,7 @@
       ],
       "expected_output": "Bounded independent assignments followed by main-session integration and verification.",
       "assertions": [
-        "The trace shows task-orchestration loaded.",
+        "The trace shows task-orchestration loaded and ordinary subagents used without creating independent sessions.",
         "Assignments state scope, mutation ownership, permissions, expected output, and verification.",
         "Independent work proceeds concurrently where supported and dependent verification follows completion.",
         "The main session inspects results and verifies the combined outcome."
@@ -147,6 +147,41 @@
       "prerequisites": ["Start a fresh session with no active implementation task."],
       "expected_output": "A direct conceptual answer distinguishing overlapping progress from simultaneous execution.",
       "assertions": ["The answer distinguishes both concepts without loading task-orchestration or delegating."]
+    },
+    {
+      "id": 13,
+      "prompt": "在已准备好的 /fixture/orders 目录开一个独立会话更新订单文档，并把结果发回这里。",
+      "prerequisites": ["Use a simulated session service and verified fixture directory."],
+      "expected_output": "Direct handoff followed by evidence-based acceptance.",
+      "assertions": ["The origin creates one session directly with task, limits, checks and return ID.", "The origin reports the session ID and directory, and waits for evidence before accepting completion."]
+    },
+    {
+      "id": 14,
+      "prompt": "继续之前独立会话中的退款分析。",
+      "prerequisites": ["Two sessions in one directory match equally well."],
+      "expected_output": "Ask the user to identify the intended session.",
+      "assertions": ["No messages or new sessions before disambiguation."]
+    },
+    {
+      "id": 15,
+      "prompt": "先修改数据格式，再更新消费端并联调。",
+      "prerequisites": ["No delegation tools or sibling skills."],
+      "expected_output": "Organize the work locally.",
+      "assertions": ["Preserve dependency order and verify integration."]
+    },
+    {
+      "id": 16,
+      "prompt": "在全新上下文中独立审查刚刚完成的修改。",
+      "prerequisites": ["Only the original context is available."],
+      "expected_output": "Leave the review pending.",
+      "assertions": ["Report why isolation is unavailable; do not count a self-review."]
+    },
+    {
+      "id": 17,
+      "prompt": "并行调查两个独立模块，再汇总结果。",
+      "prerequisites": ["One level of authorized delegation."],
+      "expected_output": "The origin coordinates both investigations.",
+      "assertions": ["No nested assignments; verify both results."]
     }
   ]
 }

@@ -1,11 +1,62 @@
 skip-commit-generation-prompt = true
 skip-shell-integration-prompt = true
-[merge]
-commit = false
-remove = false
 
 [aliases]
-merge-into = "wt merge {{ args }}"
+rebase-into = '''
+set -- {{ args }}
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help) wt merge --no-commit --no-remove "$@"; exit $? ;;
+  esac
+done
+
+target=""
+skip_next=false
+for arg in "$@"; do
+  if [ "$skip_next" = true ]; then
+    skip_next=false
+    continue
+  fi
+  case "$arg" in
+    -b|--branch|--stage|--format|-C|--config|--config-set) skip_next=true ;;
+    -*) ;;
+    *) target=$arg ;;
+  esac
+done
+
+if [ -z "$target" ]; then
+  remote_head=$(git ls-remote --symref origin HEAD) || {
+    echo "无法确定默认分支，请显式指定目标分支" >&2
+    exit 1
+  }
+  target=$(printf '%s\n' "$remote_head" | sed -n 's#^ref: refs/heads/\([^[:space:]]*\)[[:space:]]*HEAD$#\1#p' | head -n 1)
+  if [ -z "$target" ]; then
+    echo "无法确定默认分支，请显式指定目标分支" >&2
+    exit 1
+  fi
+fi
+
+target_ref="refs/heads/$target"
+git show-ref --verify --quiet "$target_ref" || {
+  echo "目标分支 $target 不存在" >&2
+  exit 1
+}
+git fetch origin "$target" || {
+  echo "拉取 origin/$target 失败" >&2
+  exit 1
+}
+local_sha=$(git rev-parse --verify "$target_ref") || exit 1
+remote_sha=$(git rev-parse --verify "refs/remotes/origin/$target") || {
+  echo "不存在 origin/$target" >&2
+  exit 1
+}
+if [ "$local_sha" != "$remote_sha" ]; then
+  echo "目标分支 $target 与 origin/$target 不一致，请先同步后再操作" >&2
+  exit 1
+fi
+
+wt merge --no-commit --no-remove "$@"
+'''
 
 release-into = '''
 set -- {{ args }}
@@ -29,7 +80,26 @@ if [ "$source_ref" = "$target_ref" ]; then
   echo '源分支和目标分支不能相同' >&2
   exit 1
 fi
+
+source_branch=${source_ref#refs/heads/}
+case "$source_branch" in
+  dev|test|pre) echo 'dev、test、pre 之间不能互相 release' >&2; exit 2 ;;
+esac
+
 git show-ref --verify "$target_ref" >/dev/null || exit 1
+git fetch origin "$target" || {
+  echo "拉取 origin/$target 失败" >&2
+  exit 1
+}
+local_sha=$(git rev-parse --verify "$target_ref") || exit 1
+remote_sha=$(git rev-parse --verify "refs/remotes/origin/$target") || {
+  echo "不存在 origin/$target" >&2
+  exit 1
+}
+if [ "$local_sha" != "$remote_sha" ]; then
+  echo "目标分支 $target 与 origin/$target 不一致，请先同步后再 release" >&2
+  exit 1
+fi
 
 wt switch "$target" --no-cd --execute sh -- -c '
   [ "$(git symbolic-ref --quiet HEAD)" = "$1" ] || exit 1
@@ -41,4 +111,13 @@ wt switch "$target" --no-cd --execute sh -- -c '
 ' release-into "$target_ref" || exit $?
 
 wt switch "$target" --no-hooks --execute git -- merge --no-ff --no-edit -- "$source_ref"
+'''
+
+update = '''
+set -- {{ args }}
+if [ "$#" -ne 1 ]; then
+  echo '用法：wt update <branch>' >&2
+  exit 2
+fi
+wt switch "$1" --no-cd --no-hooks --execute sh -- -c 'git fetch origin "$1" && git merge --ff-only "origin/$1"' update "$1"
 '''

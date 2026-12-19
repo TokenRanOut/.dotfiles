@@ -30,6 +30,12 @@ Store reusable cases in the evaluated skill's `evals/evals.json` when creating o
 }
 ```
 
+## Platform coverage
+
+For each capability that changes a decision, test a supported path and a relevant partial or missing-capability path. Include explicit user constraints and the absence of optional sibling skills. Check that missing prerequisites are handled before side effects, that alternative methods preserve scope, and that the result is still verifiable. For placement decisions, include both a portable external dependency and an indispensable platform-only operation.
+
+Record the platform and capabilities available in each real run. Label simulated decisions, test-double executions, static checks and untested environments separately. A successful simulation establishes neither live tool behavior nor compatibility with an untested platform.
+
 ## Behavioral blind tests
 
 Use these tests to verify that a skill or workspace rule produces the intended behavior on a realistic request.

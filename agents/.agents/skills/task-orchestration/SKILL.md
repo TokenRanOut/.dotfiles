@@ -9,10 +9,21 @@ description: Decide how to divide, delegate, and verify work before substantial 
 
 - Manual example: "Use task-orchestration to coordinate the service update and its independent verification."
 - Automatic activation: Assess coordination needs while deciding how to approach the request, before detailed work starts. One deliverable can contain several independent assignments.
-- Use existing authorization from the user or applicable instructions, including a standing delegation rule. Honor session-only requests and active mode, tool, and scope limits. When delegation is unavailable, coordinate the work locally.
+- Honor session-only requests and active mode, tool, and scope limits. Use standing delegation rules for ordinary subagents. When ordinary delegation is unavailable, coordinate locally.
 - Preserve the applicable review-input contract when coordinating an independent review.
 
+## Choose the session before delegating
+
+- Check delegation, depth, isolation and communication capabilities first. Use subagents for ordinary assignments where supported. At one level the origin assigns all work; with nesting each delegate verifies its own assignments. Without delegation, perform ordinary work locally in dependency order. Use background execution only for suitable work with observable outcomes. If a required independent review lacks fresh context, report the limitation and leave it pending.
+- For work the user wants to manage separately, keep setup and handoff in the originating session. Create an independent session only on explicit request or confirmation of a workflow naming that session. If the workflow already asks for confirmation, include the session, directory and reporting arrangement there. Respect explicit current-session requests.
+- For reuse, match an explicit ID, prior handoff or available session metadata to the task and directory. Ask about ambiguous candidates or unresolved continuations; a partial lookup does not establish absence.
+- Verify the requested context and delivery method are available before setup. Obtain agreement before changing them. The origin directly sends a focused follow-up or starts the authorized session with initial instructions in the verified directory. Report the available identifier, directory and result location. On failure report the blocker and completed setup; stop without creating a replacement.
+- Assign sole ownership of each change. Communicate scope, constraints, completed setup, dependencies and checks. Where supported, include a return address and request evidence. Queue authorized coordination, blockers and results behind active work unless immediate steering is requested. Surface delivery failures and results in the working session.
+- Treat successful handoff as work started. Keep the originating session available to the user and verify returned evidence before declaring completion.
+
 ## Identify assignments
+
+Apply delegation steps only where authorized and supported. Otherwise use the same boundaries to organize local work, preserving mandatory isolation.
 
 1. Establish the outcome, scope, constraints, and evidence needed for acceptance. Inspect only enough context to identify useful boundaries.
 2. Look for questions that can be investigated separately, changes with distinct ownership, and checks that can be run independently. A useful assignment has a clear result the parent can verify from evidence. Keep routine operations, tightly coupled changes, and decisions requiring full context with the parent.
@@ -30,7 +41,7 @@ Match the required judgment to the capabilities advertised by the active environ
 
 ## Coordinate the work
 
-1. Run independent assignments and tool calls in parallel. Sequence dependent steps and assign a single owner to each shared mutation. Capture a required baseline before editing the same inputs, or use an isolated snapshot.
+1. Run independent assignments and tool calls in parallel where supported. Sequence dependent steps and assign a single owner to each shared mutation. Capture a required baseline before editing the same inputs, or use an isolated snapshot.
 2. Give each delegate the goal, necessary context, scope, mode and permission limits, deliverable, and verification criteria. Have investigators survey their direction before pursuing individual leads, including weak but relevant ones. For independent reviews, provide only the permitted inputs in fresh context. Keep prior conclusions and expected findings with the parent; use a locator-only handoff when required.
 3. Continue useful work outside delegated scope. Incorporate returned evidence as it arrives. Read [background-and-artifacts.md](references/background-and-artifacts.md) for background work and temporary verification artifacts.
 4. Check decisive evidence against sources and changed artifacts, investigate gaps, and resolve conflicts. Verify the integrated outcome with the narrowest relevant end-to-end checks. The parent owns final delivery.

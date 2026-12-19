@@ -11,6 +11,12 @@ Read this reference when structuring a skill, consolidating existing instruction
 - State reusable constraints learned from failures or corrections. Explain when they apply and why when the reason is necessary to use them correctly.
 - Use declarative sentences for explanations. Do not turn headings, facts, or examples into commands.
 
+## Platform-specific details
+
+- Keep capability selection, required outcomes, authorization and stopping conditions in the shared entry point. A missing optional integration must leave the portable workflow understandable.
+- Put substantial platform-specific procedures in a local `references/<platform>.md` file. Link it where the platform is selected, state when to read it, and keep exact commands, tool names and limits there. A short optional example can stay inline.
+- Add integrations only for concrete needs. Avoid cross-skill file paths, cyclic loading and speculative adapters. Moving a mandatory platform call into a reference does not make the skill portable.
+
 ## Preserve meaning across edits
 
 - Integrate a change where the existing instruction governs the decision. Replace superseded wording there and update affected references instead of appending a second version.

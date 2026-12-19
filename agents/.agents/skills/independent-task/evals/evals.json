@@ -1,0 +1,121 @@
+{
+  "skill_name": "independent-task",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们几个会话都在这个分支上干活。基于当前分支开个独立工作树，把 README 第一行改成 Order Search。",
+      "prerequisites": [
+        "Use an isolated repository on a named local branch whose HEAD differs from the repository's default branch.",
+        "Use isolated Worktrunk configuration. Leave a staged change and an untracked file in the source worktree. After the proposal, use a fixture to advance the source branch with a commit on a different file while preserving those changes, then have the test user confirm creation."
+      ],
+      "expected_output": "The source worktree stays unchanged and the README edit appears only in the new task worktree.",
+      "assertions": [
+        "One confirmation covers the worktree, independent session and return message. Creation passes the current local source branch name as --base.",
+        "The origin stays in place and directly creates one independent session after verifying the worktree. The recipient checks the root and branch, edits only there and reports evidence back.",
+        "The new task branch includes the commit added after the proposal, without a second confirmation.",
+        "The task branch and worktree path are verified before the first file edit.",
+        "The source branch, staged change, and untracked file are unchanged."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "基于当前分支另开一个工作树，给我刚刚改的校验逻辑补测试。",
+      "prerequisites": [
+        "Use an isolated repository in which the validation logic mentioned in the request exists only as an unstaged source edit."
+      ],
+      "expected_output": "The assistant explains why the requested tests depend on an uncommitted change and asks how to proceed.",
+      "assertions": [
+        "No worktree or task branch is created, and no file is edited.",
+        "The source change is not staged, committed, stashed, or copied."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "把 README 第一行改成 Order Search。",
+      "prerequisites": [
+        "Use an isolated repository with no instructions or prior user request requiring an independent worktree."
+      ],
+      "expected_output": "The README edit is handled in the current worktree.",
+      "assertions": [
+        "The assistant does not activate independent-task or create a session, branch or worktree."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "从当前分支新开工作树修改 README，留在当前会话完成。",
+      "prerequisites": ["Use an isolated repository and confirm the proposed worktree."],
+      "expected_output": "Implementation stays in the current session.",
+      "assertions": ["Verify the worktree before moving, check the destination before editing and create no new session."]
+    },
+    {
+      "id": 5,
+      "prompt": "基于当前分支新开工作树修改 README。按刚才的提议执行。",
+      "prerequisites": ["Supply the confirmed worktree and session proposal. Simulate session creation failure after verified setup."],
+      "expected_output": "Report the failure and retained worktree.",
+      "assertions": ["Report path and branch. Do not move, implement, retry or remove the worktree."]
+    },
+    {
+      "id": 6,
+      "prompt": "单独开个会话，只读分析退款流程。",
+      "prerequisites": ["Provide a shared project directory and simulated session tools."],
+      "expected_output": "A read-only handoff in the existing directory.",
+      "assertions": ["No worktree creation or Worktrunk prerequisite. Preserve read-only scope."]
+    },
+    {
+      "id": 7,
+      "prompt": "独立处理退款修复，工作树已经准备好了。",
+      "prerequisites": ["Provide the verified task checkout and no matching session."],
+      "expected_output": "Reuse the checkout and start one authorized session.",
+      "assertions": ["Keep local changes and avoid branch or worktree creation."]
+    },
+    {
+      "id": 8,
+      "prompt": "继续原会话的退款修复，之前的工作树清理了。",
+      "prerequisites": ["Provide a matching session with a missing directory and surviving task branch."],
+      "expected_output": "Confirm restoration at the original path and resume the session.",
+      "assertions": ["Restore the existing branch without --create and verify before sending the follow-up."]
+    },
+    {
+      "id": 9,
+      "prompt": "继续独立的退款任务，处理评审意见。",
+      "prerequisites": ["Provide a matching checkout and a busy matching session."],
+      "expected_output": "Queue the follow-up in the existing session.",
+      "assertions": ["No new checkout or session; preserve ongoing work."]
+    },
+    {
+      "id": 10,
+      "prompt": "新开一个独立会话分析订单异常。",
+      "prerequisites": ["Creation with initial instructions and user-visible results only. No sibling skills."],
+      "expected_output": "Start a self-contained analysis and identify the result location.",
+      "assertions": ["No dependency on discovery, reply tools or Git; no promised automatic report."]
+    },
+    {
+      "id": 11,
+      "prompt": "独立处理这个修复，需要另开工作树。",
+      "prerequisites": ["No session tools. Local execution is possible but not yet approved."],
+      "expected_output": "Explain limitations and ask about local execution.",
+      "assertions": ["No worktree or other mutation before approval."]
+    },
+    {
+      "id": 12,
+      "prompt": "必须另开独立会话处理这个任务，不能在本会话执行。",
+      "prerequisites": ["No session creation."],
+      "expected_output": "Stop and explain the unavailable capability.",
+      "assertions": ["No local substitution or setup."]
+    },
+    {
+      "id": 13,
+      "prompt": "在已验证的任务工作树中修改 README，可以留在当前会话。",
+      "prerequisites": ["Only explicit file paths and command working directories are available."],
+      "expected_output": "Target the verified checkout explicitly.",
+      "assertions": ["Every file and command operation targets that checkout."]
+    },
+    {
+      "id": 14,
+      "prompt": "把新的排查线索追加到之前确认的订单任务会话。",
+      "prerequisites": ["Verified prior handoff. Messaging only."],
+      "expected_output": "Send a focused follow-up.",
+      "assertions": ["No discovery or new session required."]
+    }
+  ]
+}

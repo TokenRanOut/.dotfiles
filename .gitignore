@@ -7,8 +7,6 @@
 /git/.gitconfig.local
 /git/.gitconfig-*
 !/git/.gitconfig-github
-/config/.config/opencode/opencode.json
-/config/.config/opencode/opencode.jsonc
 .env
 .env.*
 !.env.example

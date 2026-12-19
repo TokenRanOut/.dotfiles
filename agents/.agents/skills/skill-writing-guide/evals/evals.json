@@ -1,0 +1,33 @@
+{
+  "skill_name": "skill-writing-guide",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给多个 Agent 编写 Java 编码规范 Skill，应该放在哪里？",
+      "prerequisites": ["Only source text and team conventions are required."],
+      "expected_output": "Choose the shared directory.",
+      "assertions": ["Base placement on portable requirements."]
+    },
+    {
+      "id": 2,
+      "prompt": "这个 Skill 只能调用某个平台的私有运行时接口完成操作，能放在共享目录吗？",
+      "prerequisites": ["No equivalent operation exists elsewhere."],
+      "expected_output": "Resolve the platform-specific destination.",
+      "assertions": ["Exclude shared installation and shared symlinks; do not guess a path."]
+    },
+    {
+      "id": 3,
+      "prompt": "整理一个任务摘要 Skill，各端都能读输入文本，其中一个平台还能自动读取会话。",
+      "prerequisites": ["The same result is possible with supplied text."],
+      "expected_output": "Keep the core shared and session retrieval optional.",
+      "assertions": ["Retain the input-text path without private tools or sibling skills."]
+    },
+    {
+      "id": 4,
+      "prompt": "评估一个需要 Git 和 Worktrunk 的工作树管理 Skill 的安装位置。",
+      "prerequisites": ["Multiple platforms can invoke both CLIs."],
+      "expected_output": "Allow shared installation with documented external prerequisites.",
+      "assertions": ["Distinguish external software from an agent platform requirement."]
+    }
+  ]
+}
