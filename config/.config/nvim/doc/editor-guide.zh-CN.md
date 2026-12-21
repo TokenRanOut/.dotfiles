@@ -104,9 +104,21 @@ Git 工作树是项目边界。打开目录或 README 后，编辑器在后台�
 
 ## 新机器安装
 
-首次安装按 `editor-lock.json` 检出插件管理器 lazy.nvim。用 Mason 新装语言服务后，可在对应源码中执行 `:EditorSwitchLanguageServer`，选择唯一候选重试启用。
+手动拉取仓库到 `~/.dotfiles` 后，以普通用户执行：
 
-需要 Neovim 0.12 或更高版本、Git、ripgrep 和 fd。首次使用时连按两次空格，选择「安装编辑器插件」，完成后重启 Neovim。非交互安装可用 `nvim --headless '+EditorInstall!' +qa`。当前插件版本记录在 `editor-lock.json`。
+```sh
+bash ~/.dotfiles/script/.script/bin/dotfile install nvim
+```
+
+该命令补装缺失的必需工具（Neovim 0.12+、Git、ripgrep `rg`、`fd` 或 `fdfind`、GNU Stow），仅链接 Neovim 配置，再补装缺失插件并运行诊断。完整安装时，`dev` 在链接配置后复用同一插件初始化流程，`server` 跳过该流程。
+
+如果 `dotfile` 尚未加入 PATH，请将下列命令中的 `dotfile` 替换为 `bash ~/.dotfiles/script/.script/bin/dotfile`。
+
+- `dotfile install nvim` 按 `editor-lock.json` 补装 lazy.nvim 和缺失插件并检查结果。修复依赖或网络问题后可重试。
+- `dotfile doctor nvim` 只检查配置链接、工具和插件版本。必需项异常时返回非零退出码。
+- 拉取仓库更新后执行 `dotfile sync nvim`，按仓库锁文件对齐插件版本。先保存插件目录里的本地修改。
+
+以上命令均在无界面进程运行。也可在编辑器中双按空格选择「安装编辑器插件」，完成后重启。用 Mason 新装语言服务后，可在对应源码中执行 `:EditorSwitchLanguageServer`，选择唯一候选重试启用。
 
 使用 `:Mason` 管理语言工具，使用 `:TSInstall go python java kotlin` 安装需要的语法解析器。安装解析器需要 C 编译器和 tree-sitter CLI。编译器、测试框架和调试器的原始输出保留其自身语言。
 

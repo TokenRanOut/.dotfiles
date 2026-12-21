@@ -5,14 +5,6 @@ local bindings = require("editor.bindings")
 local plugins = require("editor.plugins")
 local enabled = false
 
-local function features()
-  local list = {}
-  for _, name in ipairs({ "reading", "language", "workspace", "git", "tools" }) do
-    list[#list + 1] = require("editor.features." .. name)
-  end
-  return list
-end
-
 function M.root()
   return require("editor.project.context").root(0)
 end
@@ -58,7 +50,7 @@ local function guide()
 end
 
 local function install(wait)
-  plugins.install(features(), wait)
+  plugins.install(wait)
   if not enabled and plugins.available() then
     vim.notify(i18n.text("Restart Neovim after installation.", "插件安装完成后，请重新启动 Neovim。"))
   end
@@ -96,7 +88,7 @@ function M.setup()
     return
   end
 
-  local modules = features()
+  local modules = plugins.features()
   if plugins.load(modules) then
     for _, feature in ipairs(modules) do feature.setup() end
     enabled = true

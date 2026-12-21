@@ -104,7 +104,21 @@ To revisit a notification, search the command palette for `messages`.
 
 ## Set up a machine
 
-Use Neovim 0.12+, Git, ripgrep and fd. On first use, press Space twice and choose **Install editor plugins**; restart Neovim after installation. In a noninteractive install, use `nvim --headless '+EditorInstall!' +qa`. The active plugin versions are recorded in `editor-lock.json`.
+For Neovim alone, check out the repository at `~/.dotfiles` and run this as your regular user:
+
+```sh
+bash ~/.dotfiles/script/.script/bin/dotfile install nvim
+```
+
+This installs any missing tools (Neovim 0.12+, Git, ripgrep `rg`, `fd` or `fdfind`, and GNU Stow), links only the Neovim configuration, installs missing plugins and runs diagnostics. The full `dev` installer uses the same plugin initialization after linking the dotfiles. The `server` profile skips that step.
+
+If `dotfile` is not on your PATH, use `bash ~/.dotfiles/script/.script/bin/dotfile` in its place below.
+
+- `dotfile install nvim` installs missing plugins and checks the result. Retry after fixing dependencies or connectivity.
+- `dotfile doctor nvim` checks configuration links, tools and plugin revisions without installing anything. Required failures yield a nonzero exit code.
+- After pulling repository changes, use `dotfile sync nvim` to match `editor-lock.json`. Save local plugin edits first.
+
+All three commands run headlessly. Inside Neovim, you can also press Space twice and choose **Install editor plugins**, then restart.
 
 First installation checks out the lazy.nvim revision pinned in `editor-lock.json`. After installing a language server with Mason, run `:EditorSwitchLanguageServer` in a source file and select the sole backend to retry activation.
 

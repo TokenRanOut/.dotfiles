@@ -1,6 +1,6 @@
 #!/bin/bash
 
-readonly USAGE="Usage: ${0##*/} [update|stow|install <dev|server>]"
+readonly USAGE="Usage: ${0##*/} {update|stow|install <dev|server|nvim>|sync nvim|doctor nvim}"
 
 update_dotfiles() {
     cd "$HOME/.dotfiles" || return 1
@@ -19,25 +19,21 @@ install_dotfiles() {
     bash "$HOME/.dotfiles/setup/.setup/setup.sh" "$1"
 }
 
-if [[ $# -eq 0 ]]; then
-    echo "$USAGE" && exit 1
-fi
-
-case "$1" in
-    update)
+case "$#:${1:-}:${2:-}" in
+    1:update:)
         update_dotfiles
         ;;
-    stow)
+    1:stow:)
         stow_dotfiles
         ;;
-    install)
-        if [[ $# -ne 2 || ($2 != "dev" && $2 != "server") ]]; then
-            echo "$USAGE"
-            exit 1
-        fi
+    2:install:dev|2:install:server|2:install:nvim)
         install_dotfiles "$2"
         ;;
+    2:sync:nvim|2:doctor:nvim)
+        bash "$HOME/.dotfiles/setup/.setup/installer/nvim.sh" "$1"
+        ;;
     *)
-        echo "$USAGE" && exit 1
+        echo "$USAGE" >&2
+        exit 1
         ;;
 esac

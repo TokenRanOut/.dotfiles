@@ -2,9 +2,10 @@
 
 统一导航的接口职责、真实 CodeDiff / picker / 面板验收结果见 [导航验收证据](navigation-evidence.md)。
 
-在 Neovim 配置目录运行。完整验收需要 Neovim 0.12+、`rg`、`fd`、Git、`rsync`，以及已按 `editor-lock.json` 安装的插件。UI 自检和列出用例只需要 Neovim。
+在 Neovim 配置目录运行。完整验收需要 Neovim 0.12+、`rg`、`fd`、Git、GNU Stow、`rsync`，以及已按 `editor-lock.json` 安装的插件。UI 自检和列出用例只需要 Neovim。
 
 ```sh
+sh tests/bootstrap.sh                 # 隔离 HOME，用本地插件快照验证 dotfile install nvim、dotfile doctor nvim 和 dotfile sync nvim
 sh tests/check.sh                    # 业务契约独立脚本与真实 UI 全量验收
 nvim -u NONE -i NONE -n -l tests/jdt_startup.lua # 真实 JDT、项目 JVM、Maven settings 和 Lombok
 sh tests/run.sh --self-test           # 独立验证 UI 驱动

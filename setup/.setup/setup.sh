@@ -39,6 +39,7 @@ readonly EXTRA_INSTALLER_LIST=(
 
 # Define package manager settings
 init_package_manager() {
+    FD_PACKAGE=fd-find
     case "$OSTYPE" in
         freebsd*)
             command -v sudo >/dev/null 2>&1 || {
@@ -50,7 +51,6 @@ init_package_manager() {
             MANAGER_UPDATE=(update)
             MANAGER_PACKAGE_LIST=(
                 sudo
-                fd-find
             )
             ;;
         linux-gnu*)
@@ -66,7 +66,6 @@ init_package_manager() {
                     build-essential
                     libssl-dev
                     sudo
-                    fd-find
                 )
             elif command -v yum >/dev/null 2>&1; then
                 MANAGER_COMMAND=(sudo yum)
@@ -76,7 +75,6 @@ init_package_manager() {
                     gcc
                     openssl-devel
                     sudo
-                    fd-find
                 )
             elif command -v pacman >/dev/null 2>&1; then
                 MANAGER_COMMAND=(sudo pacman)
@@ -85,8 +83,8 @@ init_package_manager() {
                 MANAGER_PACKAGE_LIST=(
                     base-devel
                     sudo
-                    fd
                 )
+                FD_PACKAGE=fd
             else
                 echo "Unsupported package manager"
                 exit 1
@@ -97,7 +95,8 @@ init_package_manager() {
                 MANAGER_COMMAND=(brew)
                 MANAGER_INSTALL=(install)
                 MANAGER_UPDATE=(update)
-                MANAGER_PACKAGE_LIST=(fd)
+                MANAGER_PACKAGE_LIST=()
+                FD_PACKAGE=fd
             else
                 echo "Unsupported package manager"
                 exit 1
@@ -125,15 +124,36 @@ install_packages() {
             all_package_list+=("${SERVER_PACKAGE_LIST[@]}")
             ;;
         *)
-            echo "Usage: $0 [dev|server]"
+            echo "Usage: $0 <dev|server|nvim>"
             exit 1
             ;;
     esac
-    all_package_list+=("${MANAGER_PACKAGE_LIST[@]}")
+    all_package_list+=("${MANAGER_PACKAGE_LIST[@]}" "$FD_PACKAGE")
 
     "${MANAGER_COMMAND[@]}" "${MANAGER_UPDATE[@]}" || return 1
     echo "All package list: ${all_package_list[*]}"
     "${MANAGER_COMMAND[@]}" "${MANAGER_INSTALL[@]}" "${all_package_list[@]}"
+}
+
+install_nvim() {
+    local packages=() target="${XDG_CONFIG_HOME:-$HOME/.config}"
+    command -v nvim >/dev/null || packages+=(neovim)
+    command -v git >/dev/null || packages+=(git)
+    command -v rg >/dev/null || packages+=(ripgrep)
+    command -v stow >/dev/null || packages+=(stow)
+    local need_fd=false
+    command -v fd >/dev/null || command -v fdfind >/dev/null || need_fd=true
+    if [[ ${#packages[@]} -gt 0 || $need_fd == true ]]; then
+        init_package_manager
+        if [[ $need_fd == true ]]; then packages+=("$FD_PACKAGE"); fi
+        # The full Arch profile refreshes and upgrades the entire system.
+        if [[ ${MANAGER_COMMAND[1]} != pacman ]]; then
+            "${MANAGER_COMMAND[@]}" "${MANAGER_UPDATE[@]}" || return 1
+        fi
+        "${MANAGER_COMMAND[@]}" "${MANAGER_INSTALL[@]}" "${packages[@]}" || return 1
+    fi
+    mkdir -p "$target/nvim" || return 1
+    stow --no-folding --ignore=".DS_Store" -d "$HOME/.dotfiles/config/.config" -t "$target/nvim" -R nvim
 }
 
 init_sheldon() {
@@ -153,9 +173,13 @@ exit_if_root() {
 
 # Run functions
 exit_if_root
+PROFILE="${1:-}"
+if [[ $PROFILE == nvim ]]; then
+    install_nvim || exit 1
+    exec bash "$(dirname "$0")/installer/nvim.sh" install
+fi
 init_package_manager
 init_sheldon || exit 1
-PROFILE="${1:-}"
 install_packages "$PROFILE" || exit 1
 if [[ $PROFILE == dev && ( $OSTYPE == linux-gnu* || $OSTYPE == darwin* ) ]]; then
     bash "$(dirname "$0")/installer/sdkman-install.sh" || exit 1
@@ -168,3 +192,6 @@ if [[ $PROFILE == dev && ( $OSTYPE == linux-gnu* || $OSTYPE == darwin* ) ]]; the
     bash "$(dirname "$0")/installer/opencode-install.sh" || exit 1
 fi
 stow_dotfiles || exit 1
+if [[ $PROFILE == dev ]]; then
+    exec bash "$(dirname "$0")/installer/nvim.sh" install
+fi

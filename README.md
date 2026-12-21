@@ -14,7 +14,7 @@ curl -sSf https://dotfiles.yejun.me/install.sh | bash -s -- server
 
 ## Sync dotfiles
 
-The installer runs `dotfile stow` automatically. For a manual checkout or to migrate existing directory symlinks, run `bash ~/.dotfiles/script/.script/bin/dotfile stow` with GNU Stow installed. This creates real directories, links individual files, and installs `~/.stowrc` so manual Stow commands also disable directory folding for all packages.
+The full installer runs `dotfile stow` automatically. To link all packages from a manual checkout or migrate existing directory symlinks, run `bash ~/.dotfiles/script/.script/bin/dotfile stow` with GNU Stow installed. This creates real directories, links individual files, and installs `~/.stowrc` so manual Stow commands also disable directory folding for all packages. For Neovim alone, follow the [Neovim instructions](#neovim) instead.
 
 Run `dotfile stow` after adding, removing, or renaming files. `dotfile update` pulls with `--ff-only` and re-stows after a successful pull.
 
@@ -23,5 +23,23 @@ Run `dotfile stow` after adding, removing, or renaming files. `dotfile update` p
 Keep machine-specific `includeIf` rules in `git/.gitconfig.local`. Put your GitHub `[user]` settings and optional `[commit]` signing settings in `git/.gitconfig-github.local`. Both files are ignored. Run `dotfile stow` after creating them.
 
 ## Neovim
+
+For Neovim alone, check out the repository at `~/.dotfiles` and run this as your regular user:
+
+```sh
+bash ~/.dotfiles/script/.script/bin/dotfile install nvim
+```
+
+This installs any missing tools (Neovim 0.12+, Git, ripgrep `rg`, `fd` or `fdfind`, and GNU Stow), links only the Neovim configuration, installs missing plugins and runs diagnostics. The full `dev` installer uses the same plugin initialization after linking the dotfiles. The `server` profile skips that step.
+
+If `dotfile` is not on your PATH, use `bash ~/.dotfiles/script/.script/bin/dotfile` in its place below.
+
+| Command | Purpose |
+| --- | --- |
+| `dotfile install nvim` | Install required tools, link the Neovim configuration, install missing plugins from `editor-lock.json` and check the result. Rerun after fixing a dependency or connection issue. |
+| `dotfile doctor nvim` | Check configuration links, required tools and plugin revisions without installing anything. |
+| `dotfile sync nvim` | Align plugins with the checked-out lockfile after pulling repository changes. Save local plugin edits first. |
+
+These commands run without a UI. Language servers, debuggers and parsers are optional; use `:Mason` and `:TSInstall` for the languages you work with.
 
 Open a project with `nvim .`. Press `Space Space` for the command palette; search in English or Chinese for an action, theme or interface language. Use `Space /` to search project code and `gd` to jump to a definition. [English guide](config/.config/nvim/doc/editor-guide.md) · [中文指南](config/.config/nvim/doc/editor-guide.zh-CN.md)

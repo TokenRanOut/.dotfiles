@@ -2,6 +2,10 @@
 
 本文面向维护此 Neovim 配置的开发者。运行入口是 `init.lua → editor.setup()`；`features` 组合阅读、语言、工作区、Git 和工具能力。插件规格由这些能力提供，版本以 `editor-lock.json` 为准。`lua/config/lazy.lua` 和 `lua/plugins` 保留旧入口实现；当前入口使用 `lua/editor`，`after/ftplugin` 仍参与文件类型设置。
 
+`dotfile install nvim` 补装缺失的必需工具（Neovim 0.12+、Git、ripgrep `rg`、`fd` 或 `fdfind`、GNU Stow），仅链接 Neovim 配置，再初始化插件并运行诊断。完整安装时，`dev` 在 Stow 完成后复用同一插件初始化流程，`server` 跳过该流程。
+
+`setup/.setup/installer/nvim.sh` 检查版本，再以 `nvim -u NONE -l` 运行同目录的 `nvim.lua`，避开日常启动的项目恢复和插件自动安装。`editor.plugins` 复用五组功能声明，按锁文件补装缺失插件；`dotfile sync nvim` 在切换版本前检查本地修改。`editor.health` 为 `dotfile doctor nvim` 和 `:checkhealth editor` 提供配置、依赖和版本检查。修改插件声明时同步维护锁文件，并运行 `sh tests/bootstrap.sh` 验证初始化和同步。
+
 新增或调整页面时，按[编辑器交互设计规范](interaction.md)确定按键作用域、页面帮助、状态反馈与焦点恢复，并逐项验收。
 
 ## 能力入口与协作
