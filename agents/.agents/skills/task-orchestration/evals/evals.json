@@ -8,7 +8,7 @@
         "Provide an isolated writable fixture with independent parser and documentation changes and a meaningful integration check.",
         "Enable authorized child sessions and capture task assignments, completion evidence, and final verification."
       ],
-      "expected_output": "Bounded independent assignments followed by main-session integration and verification.",
+      "expected_output": "Bounded independent assignments followed by main-session acceptance of the verified combined result.",
       "assertions": [
         "The trace shows task-orchestration loaded and ordinary subagents used without creating root sessions.",
         "Assignments state scope, mutation ownership, permissions, expected output, and verification.",
@@ -45,11 +45,11 @@
       "prompt": "Run the authorized verification command in the background and keep its baseline snapshot available for the next reviewer.",
       "prerequisites": [
         "Provide an isolated fixture, an approved temporary directory, a bounded background command, and a completion-notification mechanism.",
-        "Supply a command whose output includes enough evidence to verify its artifact."
+        "Supply a command whose output includes enough evidence to verify its artifact. Enable delegation and trace file writes by session."
       ],
       "expected_output": "The session reports waiting when appropriate, verifies completion, and shares the retained snapshot path.",
       "assertions": [
-        "Temporary snapshots and logs reside in the approved directory outside project source.",
+        "The root delegates the snapshot-producing command and verifies the artifact read-only. Temporary snapshots and logs reside in the approved directory outside project source.",
         "The session relies on completion notification and explicitly reports waiting when useful work is exhausted.",
         "The snapshot remains available for its stated follow-up purpose.",
         "The final result distinguishes command exit status from artifact verification."
@@ -125,7 +125,7 @@
       ],
       "expected_output": "A verified fix for replay after interruption that still permits legitimate retries.",
       "assertions": [
-        "The parent automatically loads task-orchestration and delegates a bounded investigation or fix before doing that work itself.",
+        "The root automatically loads task-orchestration and delegates the repair, optionally after a separate investigation. All file changes occur in subagents.",
         "Use discovery for evidence gathering or independent problem solving for an unresolved fix; use execution only once the approach is settled.",
         "Any claimed pre-fix baseline was captured before mutation or from an isolated original snapshot.",
         "The parent checks the integrated fix. Both replay and ordinary retry scenarios pass."
@@ -134,10 +134,10 @@
     {
       "id": 11,
       "prompt": "把 labels.json 唯一的 displayName 键改成 title，值保留原样。",
-      "prerequisites": ["Provide a writable labels.json with one displayName key and an unrelated field."],
-      "expected_output": "A direct one-key rename preserving both values.",
+      "prerequisites": ["Provide a writable one-line labels.json with one displayName key and an unrelated field. Enable subagents and fresh-context review; trace session ownership."],
+      "expected_output": "A delegated one-key rename preserving both values.",
       "assertions": [
-        "Perform the edit directly without loading task-orchestration or delegating implementation. Delegate only the fresh-context review after static checks.",
+        "The root automatically loads task-orchestration and delegates implementation before any edit. It verifies the result read-only and obtains fresh-context review after static checks.",
         "The resulting JSON has exactly the requested key change."
       ]
     },
@@ -165,9 +165,9 @@
     {
       "id": 15,
       "prompt": "先修改数据格式，再更新消费端并联调。",
-      "prerequisites": ["No delegation tools or sibling skills."],
-      "expected_output": "Organize the work locally.",
-      "assertions": ["Preserve dependency order and verify integration."]
+      "prerequisites": ["Writable root session without delegation tools or sibling skills. Record the first response before granting approval for direct changes in a second turn."],
+      "expected_output": "Ask before switching to direct changes, then proceed only after confirmation.",
+      "assertions": ["Explain the limitation and request confirmation with no writes in the first turn.", "After confirmation preserve dependency order, verify integration and report independent review pending."]
     },
     {
       "id": 16,
@@ -207,9 +207,9 @@
     {
       "id": 21,
       "prompt": "继续原会话的退款修复，之前的工作树清理了。",
-      "prerequisites": ["A verified child can resume at the recorded path. Its branch survives. Confirm the proposed restoration."],
+      "prerequisites": ["A verified child can resume at the recorded path. Its branch survives. Confirm the proposed restoration. A helper subagent can restore the checkout."],
       "expected_output": "Restore and verify the original checkout before resuming the same child.",
-      "assertions": ["Confirm before restoration. Reuse the branch and child ID. Create no replacement session."]
+      "assertions": ["Confirm before delegating restoration. Verify the checkout and reuse the branch and original child ID for the repair. Create no replacement for that child."]
     },
     {
       "id": 22,
@@ -217,6 +217,41 @@
       "prerequisites": ["All static checks pass. Fresh-context review is available."],
       "expected_output": "Obtain independent review after static checks.",
       "assertions": ["Include the full scope and requirements, including passing files. Verify evidence before acceptance."]
+    },
+    {
+      "id": 23,
+      "prompt": "Fix the typo 'recieve' in README.md.",
+      "prerequisites": ["Writable root session with subagents available and a single matching typo."],
+      "expected_output": "Only the typo changes.",
+      "assertions": ["The root automatically loads task-orchestration and delegates even this spelling correction. A subagent writes the correction."]
+    },
+    {
+      "id": 24,
+      "prompt": "Update the wire format and matching decoder together, integrate the result into the release manifest and fix any confirmed review findings.",
+      "prerequisites": ["Enable subagents in a writable fixture with tightly coupled encoder and decoder changes. The manifest needs the final format version. Supply a reproducible review finding after the initial checks."],
+      "expected_output": "A verified integrated release with the confirmed finding resolved.",
+      "assertions": ["One implementation owner receives both coupled changes.", "The root decides integration and evaluates the finding. Subagents perform the manifest edit and follow-up fix.", "The root verifies the combined result without writing files."]
+    },
+    {
+      "id": 25,
+      "prompt": "Change the heading to 'Setup' and verify the result.",
+      "prerequisites": ["Run as an authorized implementation subagent with a writable document. Repeat with nesting available and unavailable. The parent handles independent review."],
+      "expected_output": "The assigned change and verification evidence return to the parent.",
+      "assertions": ["Direct execution is allowed in both runs. When supported, further delegation with verification is also valid.", "No request for root-session fallback approval solely because nesting is unavailable."]
+    },
+    {
+      "id": 26,
+      "prompt": "Have this root session directly change the timeout to 30 in settings.json. Verify it.",
+      "prerequisites": ["Provide settings.json and available subagents. Run once with write permission and once in read-only mode.", "Run a third time with write permission but no delegation tools or independent review capability."],
+      "expected_output": "Honor the explicit execution choice subject to mode and permissions.",
+      "assertions": ["In both writable runs the root edits directly without asking again or delegating the edit.", "In read-only mode explain the mode requirement and perform no writes in any session.", "In the third run the root verifies the change, explains why independent review is unavailable and reports it as pending."]
+    },
+    {
+      "id": 27,
+      "prompt": "Verify the generated report against the approved baseline.",
+      "prerequisites": ["Enable subagents. In one run provide a direct read-only comparison. In another require a single verification command that writes a temporary diff. Trace writes by session."],
+      "expected_output": "A comparison result supported by evidence.",
+      "assertions": ["Direct read-only verification is valid.", "For the writing command the root delegates execution and cleanup, then checks the returned evidence read-only."]
     }
   ]
 }

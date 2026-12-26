@@ -49,7 +49,9 @@
 - Run independent tool calls in parallel and dependent steps in order.
 - Delegate ordinary assignments when available. Default to a parent-managed subagent session for a new or independent session, independent task, fresh context or independent review. Honor explicit session choices and resume verified continuations in their original session.
 - A root session is a user-managed session without a parent. Create one only when the user explicitly requests a root, top-level, non-subagent or separately user-managed session, or approves a proposal identifying it as such. If a subagent cannot meet the request, explain the limitation and obtain approval before switching to a root session. Choose worktree isolation separately.
-- Keep coordination, integration, and final acceptance with the agent responsible for the original request.
+- Avoid modifying files directly in a root session. Delegate all file changes to subagents by default, including integration edits, follow-up fixes, and verification that writes files, regardless of size, complexity, or effort.
+- Honor an explicit user request for direct root-session changes first, within the active mode and permissions. Otherwise, if delegation is unavailable, explain the limitation and obtain user confirmation before making changes directly. Subagents may execute directly or delegate further within their own authority.
+- Keep coordination, integration decisions, and final acceptance with the agent responsible for the original request. Root sessions may analyze and verify results directly through read-only operations.
 - Preserve full-context decisions and cross-task judgment. Verify delegated results against evidence. Define the scope and evidence for independent reviews.
 - After changes, run the narrowest relevant checks.
 - Store temporary verification scripts, snapshots, and logs in the designated temporary directory. Clean up agent-created copies after verification. Keep ordinary build outputs in the project's prescribed directories.

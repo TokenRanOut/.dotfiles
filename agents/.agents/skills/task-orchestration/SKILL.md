@@ -1,6 +1,6 @@
 ---
 name: task-orchestration
-description: Decide how to divide, delegate, and verify work. Use for new or independent session requests, independent tasks, fresh-context reviews, prescribed build-and-test workflows, cross-service analysis, multi-module changes, or bug diagnosis and repair. Direct lookups, routine parallel reads, and trivial local edits use the ordinary workflow unless delegation is requested.
+description: Decide how to divide, delegate, and verify work. Use for any root-session task involving file changes, new or independent session requests, independent tasks, fresh-context reviews, prescribed build-and-test workflows, cross-service analysis, multi-module changes, or bug diagnosis and repair. Direct lookups and routine parallel reads use the ordinary workflow unless delegation is requested.
 ---
 
 # task-orchestration
@@ -9,12 +9,15 @@ description: Decide how to divide, delegate, and verify work. Use for new or ind
 
 - Manual example: "Use task-orchestration to coordinate the service update and its independent verification."
 - Automatic activation: Assess coordination needs while deciding how to approach the request, before detailed work starts. One deliverable can contain several independent assignments.
-- Honor session-only requests and active mode, tool, and scope limits. Use standing delegation rules for ordinary subagents. When ordinary delegation is unavailable, coordinate locally.
+- Honor session-only requests and active mode, tool, permission, and scope limits throughout execution and delegation.
 - Preserve the applicable review-input contract when coordinating an independent review.
 
 ## Choose the session before delegating
 
-- Check delegation, depth, isolation and communication capabilities first. Use subagents for ordinary assignments where supported. At one level the origin assigns all work; with nesting each delegate verifies its own assignments. Without delegation, perform ordinary work locally in dependency order. Use background execution only for suitable work with observable outcomes. If a required independent review lacks fresh context, report the limitation and leave it pending.
+- Check delegation, depth, isolation and communication capabilities first. Use subagents for ordinary assignments where supported. Subagents may execute directly or delegate further within their permissions. Each delegating agent verifies its own assignments.
+- Avoid modifying files directly in a parentless root session. Delegate all file changes by default, regardless of size, complexity, or effort. Include integration edits, fixes after review, and verification that writes files, even temporary artifacts. Keep coordination, full-context decisions and final acceptance with the root, which may perform read-only analysis and verification directly.
+- Give explicit user requests for direct root-session changes priority within the active mode and permissions. Otherwise, if delegation is unavailable, explain the limitation and obtain user confirmation before the root makes any changes directly.
+- Use background execution only for suitable work with observable outcomes. If a required independent review lacks fresh context, report the limitation and leave it pending.
 - Honor current-session requests and verified continuations first. For new work, default to a parent-managed subagent session for “独立会话”, “新开一个会话”, independent tasks, fresh context and independent reviews. Choose the worktree separately. If required isolation or delivery is unavailable, explain the limitation before setup and ask before changing the execution method.
 - Create a parentless root session only on explicit request for a root, top-level, non-subagent or separately user-managed session, or approval of a proposal identifying it as such. Keep setup and handoff in the origin. Include the root session, directory and reporting arrangement in any required setup confirmation.
 - For reuse, match an explicit ID, prior handoff or available session metadata to the task and directory. Ask about ambiguous candidates or unresolved continuations; a partial lookup does not establish absence.
@@ -25,11 +28,11 @@ description: Decide how to divide, delegate, and verify work. Use for new or ind
 
 ## Identify assignments
 
-Apply delegation steps only where authorized and supported. Otherwise use the same boundaries to organize local work, preserving mandatory isolation.
+Preserve mandatory isolation and apply the session rules above to each assignment.
 
 1. Establish the outcome, scope, constraints, and evidence needed for acceptance. Inspect only enough context to identify useful boundaries.
-2. Look for questions that can be investigated separately, changes with distinct ownership, and checks that can be run independently. A useful assignment has a clear result the parent can verify from evidence. Keep routine operations, tightly coupled changes, and decisions requiring full context with the parent.
-3. Treat a prescribed build-and-test workflow as one execution assignment, even when it is the entire request. Delegate the sequence together once the entry point and scope are clear. The parent checks the reported outcomes and artifacts; a single local check of the parent's own edit stays local.
+2. Look for questions that can be investigated separately, changes with distinct ownership, and checks that can be run independently. Delegate tightly coupled changes together to one owner. Keep decisions requiring full context with the parent and define a result it can verify from evidence.
+3. Treat a prescribed build-and-test workflow as one execution assignment, even when it is the entire request. Delegate the sequence together once the entry point and scope are clear. The parent checks the reported outcomes and artifacts. Route even a single verification command by whether it writes files.
 4. Delegate eligible work as soon as the brief is ready, before doing that work in detail yourself. For a bounded bug report with an open solution, hand off diagnosis and repair together, or delegate a distinct causal question when the parent must decide the fix. Reassess at handoffs and when new dependencies appear.
 
 ## Select delegates
