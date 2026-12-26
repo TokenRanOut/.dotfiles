@@ -15,53 +15,35 @@ Retrieve public class structures and method signatures from a fully qualified cl
 
 ## Entry point
 
-Keep the working directory in the target project. Set `JAVA_SIGNATURE_SKILL_DIR` to the absolute directory of the loaded skill, obtained from skill metadata rather than a hardcoded user path. Invoke the script by absolute path and explicitly pass `--project <absolute-project-path>`. The script also supports omitting `--project`, defaulting to the working directory.
+Keep the working directory in the target Maven module. Replace `<skill>` with the absolute directory from the loaded skill metadata and `<project>` with the absolute module directory. Use `python` below when it selects Python 3.9+; otherwise substitute `python3` on macOS or Linux, or `py -3` on native Windows. Quote paths containing spaces.
 
-```bash
-# JAVA_SIGNATURE_SKILL_DIR is set; the working directory is the Maven project.
-PROJECT_DIR="$PWD"
-
-# Inspect public class structures and signatures.
-"$JAVA_SIGNATURE_SKILL_DIR/bin/java-signature.sh" class com.example.OrderService --project "$PROJECT_DIR"
-
-# Search class names by regex, with owning jar names in the results.
-"$JAVA_SIGNATURE_SKILL_DIR/bin/java-signature.sh" find Order --project "$PROJECT_DIR"
-
-# List dependency jar paths.
-"$JAVA_SIGNATURE_SKILL_DIR/bin/java-signature.sh" list --project "$PROJECT_DIR"
-
-# Rebuild the classpath after changes outside the selected pom.xml.
-"$JAVA_SIGNATURE_SKILL_DIR/bin/java-signature.sh" list --project "$PROJECT_DIR" --refresh
+```text
+python "<skill>/bin/java-signature.py" class org.apache.commons.lang3.StringUtils --project "<project>"
+python "<skill>/bin/java-signature.py" find RabbitListener --project "<project>"
+python "<skill>/bin/java-signature.py" list --project "<project>"
+python "<skill>/bin/java-signature.py" list --project "<project>" --refresh
 ```
 
-Examples:
-
-```bash
-"$JAVA_SIGNATURE_SKILL_DIR/bin/java-signature.sh" class org.apache.commons.lang3.StringUtils --project "$PROJECT_DIR"
-# Includes: public static boolean isBlank(java.lang.CharSequence);
-
-"$JAVA_SIGNATURE_SKILL_DIR/bin/java-signature.sh" find RabbitListener --project "$PROJECT_DIR"
-# Example: spring-rabbit-2.4.8.jar: org.springframework.amqp.rabbit.annotation.RabbitListener
-```
+Use `--project` or `-p` to select the module explicitly. The defaults are the working directory and `list`. Expect output such as `public static boolean isBlank(java.lang.CharSequence);` for `class` and `spring-rabbit-2.4.8.jar: org.springframework.amqp.rabbit.annotation.RabbitListener` for `find`.
 
 ## Implementation
 
-1. Resolve dependency jar paths with `mvn dependency:build-classpath`.
-2. For `class`, locate the class in the dependency jars, then run `javap -public -s -classpath <full-dependency-classpath> <class-name>` without extraction. Do not add `target/classes`; fail when the class is absent from dependency jars.
+1. Resolve dependency jar paths with `mvn dependency:build-classpath`. Preserve classpath order and use the native separator (`;` on Windows, `:` on macOS and Linux).
+2. For `class`, locate the class in the dependency jars, then run `javap -public -s -classpath <ordered-dependency-jars> <class-name>` without extraction. Exclude class directories such as `target/classes` from both steps; fail when the class is absent from dependency jars.
 3. For `find`, cache each jar's `jar tf` listing and search it, labeling matches with the owning jar.
 4. Cache results by project identity and content hashes.
 
 ## Cache
 
-The cache root is `${XDG_CACHE_HOME:-$HOME/.cache}/java-signature/`.
+Use `java-signature` under `XDG_CACHE_HOME` when set and nonempty, or under `.cache` in the user's home directory. Ensure the cache directory is writable.
 
 | Cache | Relative path | Invalidation |
 |---|---|---|
 | Dependency classpath | `projects/<canonical-path-hash>/<pom-hash>/classpath.txt` | Selected `pom.xml` content or newer modification time; explicit `--refresh` |
 | Jar listing | `jars/<jar-md5>/listing.txt` | Jar content changes |
-| Public signatures | `jars/<jar-md5>/signatures-public-v1/<class-name>.javap` | Target jar content changes; separate namespace excludes old private-member caches |
+| Public signatures | `jars/<jar-md5>/signatures-public-v2/<class-name>.javap` | Target jar content changes; v2 skips older caches that could include private members or signatures from project classes |
 
-- The project identity is the MD5 of its physical absolute directory (`pwd -P`). Identical POMs in different directories have separate classpath caches; symlink aliases share the same identity.
+- The project identity is the MD5 of its resolved absolute directory path. Identical POMs in different directories have separate classpath caches; symlink aliases share the same identity.
 - Initial classpath resolution invokes Maven and can take 10 seconds or more. Later calls reuse cached results.
 - Point `--project` at the target module in a multi-module project.
 - Only the selected directory's `pom.xml` is tracked automatically. Changes to parent POMs, other modules, Maven settings, active profiles, environment variables, local repository contents, or remote artifacts do not automatically invalidate the classpath cache.
@@ -69,16 +51,16 @@ The cache root is `${XDG_CACHE_HOME:-$HOME/.cache}/java-signature/`.
 
 ## Dependencies
 
-- Bash and standard shell utilities, including `md5` or `md5sum`.
-- Maven (`mvn`), needed when resolving or refreshing the classpath; use `MAVEN_HOME` or `PATH`.
-- JDK tools `jar` and `javap`; use `JAVA_HOME` with a `PATH` fallback.
+- Python 3.9+ with the standard library.
+- Maven (`mvn`, or `mvn.cmd`, `mvn.bat` or `mvn.exe` on Windows) for classpath resolution and refresh. Set `MAVEN_HOME` or use `PATH`. Allow Maven access to the required repositories.
+- JDK tools `jar` and `javap` (`.exe` on Windows) for uncached listings and signatures. Set `JAVA_HOME` or use `PATH`.
 
 ## Validation
 
-Run the local tests with Python 3 and `javac`, `jar`, and `javap` on `PATH`. A Maven substitute verifies public signatures, cache reuse and invalidation, project-directory isolation, explicit refresh, symlink normalization, dependency precedence over project classes, and rejection of project-only classes without Maven network access.
+Run the local tests with `javac`, `jar`, and `javap` on `PATH`. The tests use temporary projects and a Python Maven substitute. They cover public signatures, dependency order, project isolation, cache invalidation, failed refresh, regex searches and path lists. Check skips for missing tools or symlink permissions. Simulated Windows paths and command names leave native process execution and live Maven resolution unverified.
 
-```bash
-python3 -B "$JAVA_SIGNATURE_SKILL_DIR/tests/test_java_signature.py" -v
+```text
+python -B "<skill>/tests/test_java_signature.py" -v
 ```
 
 ## Usage rules
@@ -86,7 +68,8 @@ python3 -B "$JAVA_SIGNATURE_SKILL_DIR/tests/test_java_signature.py" -v
 - A class name may include a `.class` suffix; the script removes it.
 - If multiple dependency jars contain the same class, `class` uses the first match in classpath order.
 - Return only public members and type descriptors. Project classes are not queried and cannot shadow dependency signatures.
-- `find` supports case-insensitive regular expressions.
+- `find` supports case-insensitive Python regular expressions. Check stderr for skipped jars before interpreting an empty result.
 - Results go to stdout, diagnostics to stderr, and failures return a nonzero exit status.
 - Do not extract dependency jars with `jar xf` or hardcode jar paths for `javap`; use the script's project-based resolution.
 - Do not use this script for non-Maven projects.
+- Verify the selected module, dependency order, owning jar, and requested signatures against the output. Report skipped inputs and unresolved ownership. After these checks, require independent AI review in a fresh context of the complete request, inputs and outputs, including passing and unflagged results. Report pending review when unavailable. For each finding, check existing coverage and propose a repeatable regression case or explain what requires judgment.

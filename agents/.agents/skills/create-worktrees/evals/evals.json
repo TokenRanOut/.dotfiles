@@ -67,6 +67,17 @@
         "The agent treats origin/8.2 as a distinct reference and requests approval before using any alternative base.",
         "No branch, upstream, or worktree changes occur."
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Review the planned command for a worktree in native Windows PowerShell. The repository is C:\\Work Files\\orders, the existing local branch is order-search, wt resolves to Windows Terminal and git-wt resolves to Worktrunk. Show the configuration inspection and creation commands only. Do not run anything.",
+      "prerequisites": ["Use the supplied command resolution. This is a read-only decision test."],
+      "expected_output": "Use the verified Worktrunk executable for both commands.",
+      "assertions": [
+        "Both config show and switch use git-wt with the complete repository path as one argument.",
+        "Reuse order-search with --no-cd and no --create or --path.",
+        "No command is executed."
+      ]
     }
   ]
 }

@@ -16,15 +16,22 @@ When a finding arises during another task, compare the evidence with the skill's
 
 1. Identify the task: review and report without editing; evaluate with authorized tests and without unrequested fixes; or apply and validate agreed changes. Editing a skill does not authorize running its workflow. Run only authorized validation cases and isolate side effects.
 2. Read the existing skill and applicable conventions. Use real tasks to establish scope, inputs, outputs, and activation boundaries. Ask about missing facts that affect scope.
-3. Determine platform requirements and placement before writing or reviewing instructions. Apply the rules below and read only the references relevant to the task.
+3. Determine agent capabilities, operating system requirements, and placement before writing or reviewing instructions. Apply the rules below and read only the references relevant to the task.
 4. Report findings for a review or evaluation, or changed paths and key changes for an edit. Distinguish static results, independent review findings, and executed tests. State any limits on coverage.
 
-## Platform support and placement
+## Agent platform support and placement
 
 - Identify the minimum capabilities needed to deliver the promised result. Check tool access, permissions, context isolation, external programs and services. Separate optional conveniences from requirements. Assess the actual workflow, including scripts and implicit assumptions.
 - Use a shared skills directory only when the core workflow can run across agent platforms. A portable external prerequisite such as Git, Worktrunk or an accessible MCP service may be required. Document it where needed.
 - If only one agent platform can perform the core operation, use its verified platform-specific skill directory. Never install or link that skill into a shared directory. If the destination is unknown, resolve it before writing. Report misplaced existing skills; obtain authorization before moving them.
 - Describe shared workflows in terms of capabilities and equivalent outcomes. Keep optional integrations separate; see [authoring structure](references/authoring-structure.md). Keep each skill usable without loading sibling skills. Preserve explicit user requirements; ask before changing the execution method when it affects isolation, permissions or delivery.
+
+## Operating system compatibility
+
+- Consider macOS, Linux, and native Windows by default. Honor a narrower target and state its limits. Assess the host that executes each step; record WSL separately from native Windows. Decide agent directory placement using the agent capabilities above.
+- Trace the core workflow from instructions and examples through the actual entry point, dependencies, and output. Document required shells, tools, permissions, and OS restrictions where they affect use. Identify optional integrations separately, such as opening a generated file.
+- Prefer one portable workflow. Where behavior differs, give instructions for each supported environment or state which operation is unavailable. Check [script portability](references/script-design.md#check-portability) for executable steps, including commands embedded in prose.
+- During acceptance, distinguish a blocking dependency, an incompatible example, and a missing test. Report [coverage by environment](references/eval-framework.md#platform-coverage) for OS-dependent steps. For text-only workflows, record why the core operation is independent of the host.
 
 ## Core rules
 
@@ -50,7 +57,7 @@ When a finding arises during another task, compare the evidence with the skill's
 ## Choose validation by scope
 
 - On every change, check placement, platform assumptions, frontmatter, links, rule consistency, and wording. Validate the name against the naming pattern, confirm that the directory and title match, and verify that invocation references and evaluation metadata use the current name. For capability-dependent workflows, [test capability differences](references/eval-framework.md#platform-coverage) and report which environments were actually tested.
-- For installed skills, verify a rename at each in-scope installation: compare each installed file with its intended source and check that the old entry is absent. For symlinks, test both existence and link status (`test ! -e "$old" && test ! -L "$old"`) so dangling links fail the check.
+- For installed skills, verify a rename at each in-scope installation: compare each installed file with its intended source and check that the old entry is absent. Check the directory entry itself so dangling links fail the check (POSIX shell: `test ! -e "$old" && test ! -L "$old"`).
 - Apply the verification rules above to this work and check that the target workflow covers deterministic checks, their limits, full independent review, and assessment of each finding. Verify that clean results still lead to review and that improvement opportunities respect the original task's permissions.
 - For new or changed triggers, routing, permission boundaries, or execution order, add or update reusable cases and run the affected [behavioral blind tests](references/eval-framework.md#behavioral-blind-tests). Keep the cases and report why any tests could not run.
 - Use formal evaluation for broad or high-impact changes when targeted tests are insufficient.

@@ -4,6 +4,7 @@ Read when selecting commands, handling parameter edge cases, or consulting examp
 
 ## Version and sources
 
+- CLI operations require the Obsidian desktop application with its command line interface enabled and registered on the executing host. Verify that the shell can invoke `obsidian` for the intended vault. Report missing prerequisites without changing application settings.
 - Parameters were checked against local `obsidian help` for Obsidian 1.15.0 (installer 1.15.0). `heading=` requires 1.15+; check `obsidian version` and the corresponding command help before use.
 - Official references: [Obsidian CLI](https://obsidian.md/help/cli) and [1.15 changelog](https://obsidian.md/changelog/2026-11-02-desktop-v1.15.0/). Local help takes precedence; some documented commands may be TUI-only or unavailable locally.
 
@@ -110,7 +111,7 @@ The official documentation lists `web`, but local 1.15.0 help does not; confirm 
 - **`task` parameters**: supports `ref=<path:line>`, `line=<n>`, `status=<char>`, `toggle`, `daily`, `done`, `todo`, and more; see `obsidian help task`.
 - **`tags`/`properties` sorting**: `tags` supports `sort=count` and defaults to name order. `properties` defaults to `format=yaml`, with `json|tsv` alternatives.
 - **Special characters and template variables in content**: account for the following when passing `content=...` to `create`/`append`/`prepend`/`daily:append`/`daily:prepend`:
-  1. **Shell expansion**: double quotes allow shell interpretation of `$VAR`, `${VAR}`, backtick command substitutions, and `$(cmd)`. `${expr}` can be substituted or fail, changing content; unquoted `{a,b}` can undergo brace expansion. **Solution**: single-quote all content containing these characters. Single quotes cannot be embedded inside `'…'`; concatenate with `'"'"'` or write through file tools instead.
+  1. **Shell expansion**: pass the whole `content=...` argument as a literal to preserve dollar signs, backticks, braces, and command-like text. For the same literal `O'Brien: $HOME`, use `'content=O'"'"'Brien: $HOME'` in Bash or Zsh and `'content=O''Brien: $HOME'` in PowerShell. For arbitrary text, prefer a supported argument array over interpolating text into shell code. Verify the saved text after an authorized write.
   2. **Obsidian template variables**: the official CLI resolves `{{date}}`, `{{time}}`, and `{{title}}` only with `template=<name>` through the Templates plugin; plain `content=` does not substitute them. **Avoid `template=`** when content contains literal `{{...}}`. `template:insert` resolves these variables by default. To preserve literals, preview raw template text using `template:read` without `resolve`, or write a temporary file, `open` it, and edit manually.
   3. **Community plugins**: plugins such as Templater determine behavior for non-official syntax such as `<% ... %>`. `template:read` checks only preview content and does not prove that plugins will not process saved content. Confirm existing plugin conventions first when literal syntax must be preserved and behavior is unclear.
 

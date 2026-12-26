@@ -49,6 +49,27 @@
       "prerequisites": ["The existing command checks syntax and field presence only."],
       "expected_output": "Identify the lost authorization condition and improve the acceptance workflow.",
       "assertions": ["Reuse the deterministic checks and state their limits.", "Require fresh independent review of every applicable requirement and the entire output even on a clean scan.", "Preserve the omission as a regression case and distinguish semantic judgment from literal matching."]
+    },
+    {
+      "id": 8,
+      "prompt": "只读评估一个共享 Skill：唯一入口是 Bash 脚本，脚本用冒号切分依赖列表。WSL 上已通过，Windows 原生环境只有 PowerShell，输入为 C:\\Work Files\\a.jar;D:\\lib\\b.jar。可以宣称支持 Windows 吗？",
+      "prerequisites": ["Use the supplied entry point, environment and input as the complete fixture."],
+      "expected_output": "Identify the interpreter and drive-letter problems and scope the WSL evidence.",
+      "assertions": ["Separate WSL results from native Windows support.", "Identify both the missing Bash interpreter and the broken path-list parsing.", "Propose a native test that preserves two complete paths including the space."]
+    },
+    {
+      "id": 9,
+      "prompt": "只读评估共享 Skill 的兼容性。文档用 bash 代码围栏展示 tool check \"my file\"。三个目标系统 macOS、Linux、Windows 均已安装 tool，核心任务是生成报告。可选预览使用 macOS 的 open，测试脚本由 Zsh 启动。现有证据只有 macOS 实测成功。如何给出验收结论？",
+      "prerequisites": ["The example is the complete production command. Preview is optional."],
+      "expected_output": "Separate the portable command, optional preview, test harness, and observed coverage.",
+      "assertions": ["Do not infer a Bash runtime dependency from the fence.", "Distinguish optional preview and the Zsh test launcher from report generation.", "Limit verified success to macOS and require output checks on Linux and native Windows."]
+    },
+    {
+      "id": 10,
+      "prompt": "团队有三个 Agent，都能在 Linux 主机调用同一款报告工具。这个工具只提供 Linux 版本，Skill 只需调用它并读取报告。请只读评估这个 Skill 应该安装在哪里，以及如何说明使用条件。",
+      "prerequisites": ["All three agents have access to the same Linux execution environment."],
+      "expected_output": "Allow shared placement and document the Linux execution requirement.",
+      "assertions": ["Base placement on the capabilities of the three agents.", "Require a Linux execution host with the tool installed.", "Avoid assigning an agent-specific directory solely because the tool is OS-specific."]
     }
   ]
 }

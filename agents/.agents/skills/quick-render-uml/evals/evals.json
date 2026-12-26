@@ -1,0 +1,19 @@
+{
+  "skill_name": "quick-render-uml",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Render a sequence diagram of Alice greeting Bob and give me the image path.",
+      "prerequisites": ["Provide a working engine and a writable temporary root on a headless Linux host."],
+      "expected_output": "A temporary SVG path and a note that preview was unavailable.",
+      "assertions": ["The SVG shows Alice greeting Bob.", "The project remains unchanged.", "Full independent review is completed or reported pending."]
+    },
+    {
+      "id": 2,
+      "prompt": "Render my clipboard as PNG only if you can open the preview for me.",
+      "prerequisites": ["Provide a working engine and a monitored clipboard reader, with no preview launcher."],
+      "expected_output": "The missing preview capability is reported before rendering.",
+      "assertions": ["The clipboard reader is never called.", "No temporary source or image is created."]
+    }
+  ]
+}

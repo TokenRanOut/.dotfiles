@@ -36,6 +36,17 @@ For each capability that changes a decision, test a supported path and a relevan
 
 Record the platform and capabilities available in each real run. Label simulated decisions, test-double executions, static checks and untested environments separately. A successful simulation establishes neither live tool behavior nor compatibility with an untested platform.
 
+For workflows with OS dependencies, record the target OS, shell or runtime, operation, evidence, and remaining gaps. Track macOS, Linux, native Windows, and any WSL runs separately. PowerShell on macOS can exercise shell syntax but leaves Windows filesystem behavior unverified. Check each relevant layer:
+
+| Layer | Acceptance check |
+|---|---|
+| Entry point and examples | Exercise documented commands in the target shell. Pair a portable command in a shell-labeled fence with a command that actually needs that shell. |
+| Paths and tools | Include spaces, quotes, non-ASCII names, Windows drive letters, and multiple path entries where applicable. Verify the resulting arguments and artifacts. |
+| Required and optional capabilities | Check behavior with a missing required tool or permission and with an unavailable optional integration. Verify what was written in each case. |
+| Test harness | Inspect fixtures, launchers, and assertions for host assumptions. A test requiring Zsh may limit test coverage even when the production entry point is portable. |
+
+For each claimed operation, report observed success or failure, static evidence only, or untested status with the reason. Distinguish intentionally excluded hosts from missing coverage. Verify deployment, invocation, and the promised output separately.
+
 ## Behavioral blind tests
 
 Use these tests to verify that a skill or workspace rule produces the intended behavior on a realistic request.

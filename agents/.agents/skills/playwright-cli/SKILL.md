@@ -13,6 +13,8 @@ description: Use Playwright CLI for goal-directed web browsing, complete high-fi
 
 ## Core principles
 
+The executing host needs a working `playwright-cli` command and a browser it can launch. Installing the skill alone supplies neither the browser nor a signed-in session. Use paths on the browser host for evidence and configured state.
+
 1. **Execute in the current agent** — The agent responsible for browsing uses `playwright-cli` through Shell, not Playwright MCP, and does not delegate browsing again. This does not prevent the caller from assigning an independent complete task that includes browsing.
 2. **Start on demand and close promptly** — Start an isolated headless browser in a task-specific session; close only that session when done. Do not run `close-all` or `kill-all`, which could affect other tasks.
 3. **Snapshot before interaction** — Run `snapshot` or `find` to obtain current element references before interaction. Refresh references after navigation, submission, or a popup.
@@ -23,7 +25,7 @@ description: Use Playwright CLI for goal-directed web browsing, complete high-fi
 
 - [ ] Establish the URL, goal, scope, and completion criteria; reuse information already supplied in the current session. Collect evidence according to the goal for ordinary queries. Read [full-page analysis](references/full-page-analysis.md) first only when complete, high-fidelity collection is explicitly requested; do not apply it to localized queries.
 - [ ] Choose a unique, task-related session name, such as `pw-order-review`; concurrent tasks must not share session names.
-- [ ] Start the browser: `playwright-cli -s=<session> open --idle-timeout=600000 <URL>`. The global configuration loads storage state automatically.
+- [ ] Start the browser (Bash, Zsh or PowerShell): `playwright-cli -s=<session> open --idle-timeout=600000 '<URL>'`. Pass the URL as one literal argument, escaping embedded quotes for the active shell. Preserve query characters such as `$` and `&`. Use the host's default storage state when configured.
 - [ ] Inspect the page with `snapshot` or `find`, then navigate, click, type, or capture screenshots as needed.
 - [ ] Report the URL, key page state, and artifact paths. Do not expose cookies, authorization headers, or sensitive page information.
 - [ ] Finish with `playwright-cli -s=<session> close`.
@@ -40,7 +42,7 @@ description: Use Playwright CLI for goal-directed web browsing, complete high-fi
 ## Common commands
 
 ```bash
-# Start an isolated headless browser (loads the default storage state automatically)
+# Start an isolated headless browser using the host's configured defaults
 playwright-cli -s=pw-order-review open --idle-timeout=600000 https://example.com
 playwright-cli -s=pw-order-review snapshot --depth 6
 playwright-cli -s=pw-order-review find "提交"
@@ -53,7 +55,7 @@ playwright-cli -s=pw-order-review press Enter
 # Diagnostics and visual verification
 playwright-cli -s=pw-order-review console error
 playwright-cli -s=pw-order-review requests
-playwright-cli -s=pw-order-review screenshot --full-page --filename <evidence-directory>/order-review.png
+playwright-cli -s=pw-order-review screenshot --full-page --filename "<evidence-directory>/order-review.png"
 
 # Close this task's browser when finished
 playwright-cli -s=pw-order-review close
@@ -62,6 +64,7 @@ playwright-cli -s=pw-order-review close
 ## Authentication state and persistence
 
 - Load storage state through the global Playwright CLI configuration by default. The runtime configuration manages the authentication-state file location; do not read or display authentication content.
+- For authenticated tasks, verify access from the rendered page. If the host lacks the required configuration or the session has expired, report the access limit and request an authorized sign-in or configured session. Public browsing requires no saved login. Keep native Windows and WSL configuration paths separate.
 - Use an isolated, in-memory headless browser by default; it closes after ten idle minutes. Set a different timeout with `open --idle-timeout=<milliseconds>`; `0` disables automatic closing.
 - Use `state-save <file>` or `state-load <file>` only when the user explicitly authorizes saving, replacing, or loading authentication state. Use a location explicitly supplied by the user or verified from runtime configuration. Ask if it cannot be determined; do not guess paths or display authentication content in replies.
 

@@ -26,25 +26,27 @@ description: >
 ## Workflow
 
 - [ ] Identify the project root for the target file or symbol. Locate `.codegraph/` within the authorized project scope; for nested repositories, choose the nearest parent containing `.codegraph/` without scanning unrelated directories.
-- [ ] Fall back directly to source search if `.codegraph/` is absent. Otherwise check CLI availability, then inspect index status with `codegraph status <project-root> --json`.
+- [ ] Fall back directly to source search if `.codegraph/` is absent. Otherwise check that the executing host can run `codegraph`, then inspect index status with `codegraph status "<project-root>" --json`.
 - [ ] With an available index, choose the smallest suitable structured query: `node`, call queries, or impact queries for known symbols; `explore` for module relationships and cross-file business flows.
 - [ ] If the index or CLI is unavailable, or results are insufficient, fall back to `glob`, `grep`, and targeted reads for that project only.
 - [ ] Include project roots, file paths, symbols, and line numbers in conclusions. Establish each project's evidence before connecting cross-project conclusions.
 
 ## Query commands
 
-```bash
+Replace `<project-root>` with the absolute directory visible to the CLI on its host. Pass it as one argument, preserving spaces and drive letters (for example, `C:\Work Files\orders` on native Windows). Use the corresponding Linux path when running inside WSL. Check that returned files belong to the intended project before citing them.
+
+```text
 # Business flows or module relationships
-codegraph explore --path /absolute/project "Order creation flow"
+codegraph explore --path "<project-root>" "Order creation flow"
 
 # Source and relationships for known symbols or files
-codegraph node --path /absolute/project OrderService
-codegraph node --path /absolute/project --file src/main/java/example/OrderService.java
+codegraph node --path "<project-root>" OrderService
+codegraph node --path "<project-root>" --file src/main/java/example/OrderService.java
 
 # Call relationships and change impacts
-codegraph callers --path /absolute/project --limit 20 createOrder
-codegraph callees --path /absolute/project --limit 20 createOrder
-codegraph impact --path /absolute/project --depth 2 OrderService
+codegraph callers --path "<project-root>" --limit 20 createOrder
+codegraph callees --path "<project-root>" --limit 20 createOrder
+codegraph impact --path "<project-root>" --depth 2 OrderService
 ```
 
 ## Fallbacks and boundaries

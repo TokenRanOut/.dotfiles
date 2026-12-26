@@ -10,6 +10,14 @@ Use an existing tool directly when it already performs the task reliably. Add a 
 
 Verify current runtime and package behavior before providing executable commands or templates. Do not assume automatic dependency installation or version-qualified imports work identically across runtimes.
 
+## Check portability
+
+- Prefer a runtime already available across the target hosts, such as Python when the project uses it. Follow the entry point through subprocesses. Check interpreter selection, executable names, required tool versions, flags, and permissions on each target.
+- Use runtime facilities for home and temporary directories, path joins, and path lists. Follow the consuming tool's path-list format. For example, preserve `C:\Work Files\a.jar` as one entry; splitting on every colon breaks the drive prefix.
+- Pass arguments separately when possible. Check quoting, environment variables, redirection, and line continuations in the actual shell. Label shell-specific syntax and supply equivalent examples for supported shells when needed.
+- Treat filenames, shebangs, command names, and Markdown fence labels as leads. A plain `tool check "my file"` in a `bash` fence can work in PowerShell. An instruction to run `MODE=check ./check.sh` directly in PowerShell assumes POSIX syntax and an interpreter. Check what the command actually requires before classifying it.
+- Isolate OS-specific operations such as clipboard access or preview. If preview is optional, preserve the output file and report its path when no viewer is available. If the user requires preview, check that capability before proceeding.
+
 ## Declare dependencies and reproducibility requirements
 
 - Declare required runtimes, external tools, and relevant minimum versions.
@@ -42,8 +50,10 @@ Use a runner supporting this metadata, such as `uv run scripts/extract.py`. Veri
 - Reject missing or ambiguous required inputs with a useful error and usage guidance. Use enums where the valid choices form a closed set.
 - Provide concise `--help` output describing required inputs, defaults, output behavior, and meaningful exit codes.
 
+This example assumes `python` resolves to the required interpreter on the target host.
+
 ```text
-Usage: scripts/process.py [OPTIONS] INPUT_FILE
+Usage: python scripts/process.py [OPTIONS] INPUT_FILE
 
 Process input data and produce a summary report.
 
@@ -53,8 +63,8 @@ Options:
   --verbose        Print progress to stderr
 
 Examples:
-  scripts/process.py data.csv
-  scripts/process.py --format csv --output report.csv data.csv
+  python scripts/process.py data.csv
+  python scripts/process.py --format csv --output report.csv data.csv
 ```
 
 ## Make output and failures actionable

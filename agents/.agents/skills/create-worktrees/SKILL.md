@@ -5,7 +5,9 @@ description: Create Git worktrees with Worktrunk for iterations, independent tas
 
 # create-worktrees
 
-Determine which development directories the user needs. Recommend local branches, base references, and worktrees from the requirements and repository state; create only the confirmed items. Use Worktrunk (`wt`) for worktree creation and let its effective configuration determine new directories.
+Determine which development directories the user needs. Recommend local branches, base references, and worktrees from the requirements and repository state; create only the confirmed items. Use Worktrunk for worktree creation and let its effective configuration determine new directories.
+
+In all examples, `wt` denotes the verified Worktrunk executable. On native Windows, prefer `git-wt` when installed; `wt` can refer to Windows Terminal. Check command resolution before invoking it. Use the verified executable consistently for configuration, confirmation, and execution.
 
 ## Identify the task scope
 
@@ -13,7 +15,7 @@ Determine which development directories the user needs. Recommend local branches
 - For each repository requiring changes, establish which development directories the user needs: iteration, independent task, or both, as applicable. List the iteration and task separately, and distinguish a branch-only request from a request for a dedicated worktree. Do not substitute one branch or directory for another, or assume both are wanted. A branch used only as a base is not a separate deliverable.
 - Reuse decisions already confirmed in the conversation. Ask together only about unresolved choices that would change the deliverables or execution, such as which directory is needed, the version, or the repository. Do not guess project paths. When the task is clear but has no identifier, recommend one instead of immediately asking the user to name it.
 - Create one worktree for multiple modules in the same Git repository for the same iteration or task. Do not create worktrees for referenced projects that need no changes.
-- Follow the target workspace and repository instructions when locating projects. When worktree creation is needed, require `wt` to be available; if missing, report it and ask the user to install it rather than installing tools or silently falling back to `git worktree add`.
+- Follow the target workspace and repository instructions when locating projects. When worktree creation is needed, require Worktrunk to be available; if missing, report it and ask the user to install it rather than installing tools or silently falling back to `git worktree add`.
 
 ## Branches, directories, and base references
 
