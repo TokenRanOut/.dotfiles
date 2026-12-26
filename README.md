@@ -12,6 +12,14 @@ Install for server machine:
 curl -sSf https://dotfiles.yejun.me/install.sh | bash -s -- server
 ```
 
+Install Skills on Windows (PowerShell 7.2+, Git, and permission to create symbolic links):
+
+```powershell
+irm https://dotfiles.yejun.me/install.ps1 | iex
+```
+
+The installer checks link permissions, then clones into `%USERPROFILE%\.dotfiles` using SSH if available, otherwise HTTPS. Rerunning it requires a clean `master` checkout with the expected origin and a fast-forward update. See [Windows setup](#windows-skills-only) for manual installation.
+
 ## Sync dotfiles
 
 The full installer runs `dotfile stow` automatically. To link all packages from a manual checkout or migrate existing directory symlinks, run `bash ~/.dotfiles/script/.script/bin/dotfile stow` with GNU Stow installed. This creates real directories, links individual files, and installs `~/.stowrc` so manual Stow commands also disable directory folding for all packages. For Neovim alone, follow the [Neovim instructions](#neovim) instead.
@@ -20,13 +28,13 @@ Run `dotfile link` (alias: `dotfile stow`) after adding, removing, or renaming f
 
 ### Windows: Skills only
 
-Enable Developer Mode for symbolic links and check that your PowerShell execution policy permits local scripts. From the checkout root in PowerShell 7.2+, run once:
+If the link check fails, enable Developer Mode and check write access to your profile. Your PowerShell execution policy must allow local scripts. To initialize an existing checkout manually, run this from its root in PowerShell 7.2+:
 
 ```powershell
 .\script\.script\bin\dotfile.ps1 init
 ```
 
-This adds the checkout's command directory to the current session and user `PATH`, then links files from `agents/.agents/skills` into `%USERPROFILE%\.agents\skills`. Keep the checkout in place. Sign out and back in if other terminals still use the old `PATH`.
+Initialization checks for conflicts and tests link creation before deploying files from `agents/.agents/skills` into `%USERPROFILE%\.agents\skills`. Resolve any reported conflicts and retry. After linking succeeds, initialization adds the checkout's command directory to the current session and user `PATH`. Keep the checkout in place. Sign out and back in if other terminals still use the old `PATH`.
 
 Run `dotfile link` (or `dotfile stow`) from any directory to add missing links. Existing local files are preserved and conflicts are reported. Remove obsolete links manually after upstream deletions or renames. `dotfile update` requires Git and runs `git pull --ff-only` in the checkout before linking.
 
