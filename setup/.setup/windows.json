@@ -1,3 +1,4 @@
 {
-  "agents/.agents/skills": "%USERPROFILE%/.agents/skills"
+  "agents/.agents/skills": "%USERPROFILE%/.agents/skills",
+  "agents/.agents/AGENTS.md": "%USERPROFILE%/.agents/AGENTS.md"
 }

@@ -36,4 +36,4 @@ if ($args[0] -eq 'init') {
     }
 }
 
-Write-Host 'Skills linked. Run dotfile update to refresh them.'
+Write-Host 'Skills and AGENTS.md linked. Run dotfile update to refresh them.'

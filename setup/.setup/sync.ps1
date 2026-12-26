@@ -16,8 +16,21 @@ function Get-ExistingItem($path) {
     catch [System.Management.Automation.ItemNotFoundException] { return $null }
 }
 
-function Plan-SkillDirectory($source, $destination, $nearest) {
+function Plan-Item($source, $destination, $nearest) {
+    if ($source.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw "Unexpected source link: $($source.FullName)"
+    }
     $existing = Get-ExistingItem $destination
+    if (!$source.PSIsContainer) {
+        if (!$existing) {
+            $links[$destination] = $source.FullName
+            [void]$probeDirectories.Add($nearest)
+        } elseif ($existing.PSIsContainer -or $existing.LinkType -ne 'SymbolicLink' -or $existing.ResolveLinkTarget($false).FullName -ne $source.FullName) {
+            $conflicts.Add($destination)
+        }
+        return
+    }
+
     if ($existing -and (!$existing.PSIsContainer -or $existing.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         $conflicts.Add($destination)
         return
@@ -29,43 +42,35 @@ function Plan-SkillDirectory($source, $destination, $nearest) {
         [void]$probeDirectories.Add($nearest)
     }
 
-    foreach ($item in Get-ChildItem -LiteralPath $source -Force) {
+    foreach ($item in Get-ChildItem -LiteralPath $source.FullName -Force) {
         if ($item.Name -eq '.DS_Store') { continue }
-        $path = Join-Path $destination $item.Name
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-            throw "Unexpected source link: $($item.FullName)"
-        }
-        if ($item.PSIsContainer) {
-            Plan-SkillDirectory $item.FullName $path $nearest
-            continue
-        }
-        $file = Get-ExistingItem $path
-        if (!$file) {
-            $links[$path] = $item.FullName
-            [void]$probeDirectories.Add($nearest)
-        } elseif ($file.PSIsContainer -or $file.LinkType -ne 'SymbolicLink' -or $file.ResolveLinkTarget($false).FullName -ne $item.FullName) {
-            $conflicts.Add($path)
-        }
+        Plan-Item $item (Join-Path $destination $item.Name) $nearest
     }
 }
 
 foreach ($entry in $mapping.GetEnumerator()) {
-    $source = Join-Path $repo $entry.Key
+    $source = Get-Item -LiteralPath (Join-Path $repo $entry.Key) -Force
     $destination = [Environment]::ExpandEnvironmentVariables($entry.Value)
-    $parent = Get-ExistingItem (Split-Path $destination)
+    $parentPath = Split-Path $destination
+    $parent = Get-ExistingItem $parentPath
     if ($parent -and (!$parent.PSIsContainer -or $parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         $conflicts.Add($parent.FullName)
         continue
     }
     $nearest = if ($parent) { $parent.FullName } else { $env:USERPROFILE }
-    Plan-SkillDirectory $source $destination $nearest
+    if (!$parent) { $directories.Add($parentPath) }
+    Plan-Item $source $destination $nearest
+
+    # Check each mapping before pulling even when all its links already exist.
+    if ($CheckOnly) {
+        if ($source.PSIsContainer -and (Get-ExistingItem $destination)) { $nearest = $destination }
+        [void]$probeDirectories.Add($nearest)
+    }
 }
 if ($conflicts.Count) {
     throw "No links deployed. Conflicting paths:`n$($conflicts -join "`n")"
 }
 
-# Check before pulling even if the current checkout needs no new links.
-if ($CheckOnly -and !$probeDirectories.Count) { [void]$probeDirectories.Add($destination) }
 foreach ($directory in $probeDirectories) {
     $probe = Join-Path $directory ([IO.Path]::GetRandomFileName())
     try {
