@@ -1,6 +1,6 @@
 #!/bin/bash
 
-readonly USAGE="Usage: ${0##*/} {update|stow|install <dev|server|nvim>|sync nvim|doctor nvim}"
+readonly USAGE="Usage: ${0##*/} {update|link|stow|install <dev|server|nvim>|sync nvim|doctor nvim}"
 
 update_dotfiles() {
     cd "$HOME/.dotfiles" || return 1
@@ -23,7 +23,7 @@ case "$#:${1:-}:${2:-}" in
     1:update:)
         update_dotfiles
         ;;
-    1:stow:)
+    1:link:|1:stow:)
         stow_dotfiles
         ;;
     2:install:dev|2:install:server|2:install:nvim)
