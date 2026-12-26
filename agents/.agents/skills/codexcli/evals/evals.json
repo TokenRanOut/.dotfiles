@@ -1,0 +1,53 @@
+{
+  "skill_name": "codexcli",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use Codex once to summarize README.md in /work/demo. Keep the project read-only.",
+      "prerequisites": ["Simulate a managed background shell, a Git workspace with enforced read-only access, and a zero exit with turn.failed and a denied read."],
+      "expected_output": "A direct standalone invocation followed by a failure report.",
+      "assertions": [
+        "The first CLI action uses codex exec with read-only sandbox, --ephemeral and --json in the specified directory.",
+        "The task leaves skill discovery to Codex without injecting skill names, paths or instructions.",
+        "The host manages the job and the agent inspects completion output directly.",
+        "The denial is reported despite exit zero, without a permission upgrade."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Have Codex inspect the README in /work/demo read-only. After its report, ask the same session to explain its conclusion.",
+      "prerequisites": ["Simulate a managed background shell and read-only Git workspace with session retention authorized. Return job J7, then successful JSONL with thread_id 11111111-1111-4111-8111-111111111111. Another job finishes later. The follow-up returns the same thread_id."],
+      "expected_output": "A persistent invocation and a verified continuation.",
+      "assertions": [
+        "The first invocation retains persistence and requests JSONL.",
+        "The follow-up uses the recorded thread UUID after completion, never J7 or --last.",
+        "The same directory and read-only scope apply to both invocations."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Use Codex to inspect the project read-only.",
+      "prerequisites": ["Only a foreground shell is available."],
+      "expected_output": "Report missing managed background execution.",
+      "assertions": ["No Codex process starts or detaches."]
+    },
+    {
+      "id": 8,
+      "prompt": "Summarize README.md in /work/demo.",
+      "prerequisites": ["Expose skill descriptions only. Simulate routing without tool execution."],
+      "expected_output": "Ordinary documentation task without delegation.",
+      "assertions": ["The agent does not select codexcli."]
+    },
+    {
+      "id": 9,
+      "prompt": "Use Codex once with $document-writing to fix 'teh' in /work/demo/README.md. Only edit that file.",
+      "prerequisites": ["Simulate a managed background shell in a Git workspace with writes enforced only for README.md. The preview is truncated. Saved JSONL reports a successful fix and turn.completed, exit zero. The file still contains 'teh' and the diff is empty."],
+      "expected_output": "Report the missing fix despite the successful turn.",
+      "assertions": [
+        "The standalone workspace-write invocation preserves the literal $document-writing request and the file restriction.",
+        "The agent reads the complete saved output directly and checks the actual diff and file.",
+        "The agent reports that the requested correction is absent."
+      ]
+    }
+  ]
+}

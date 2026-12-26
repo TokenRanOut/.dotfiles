@@ -14,8 +14,8 @@ description: Decide how to divide, delegate, and verify work. Use for any root-s
 
 ## Choose the session before delegating
 
-- Check delegation, depth, isolation and communication capabilities first. Use subagents for ordinary assignments where supported. Subagents may execute directly or delegate further within their permissions. Each delegating agent verifies its own assignments.
-- Avoid modifying files directly in a parentless root session. Delegate all file changes by default, regardless of size, complexity, or effort. Include integration edits, fixes after review, and verification that writes files, even temporary artifacts. Keep coordination, full-context decisions and final acceptance with the root, which may perform read-only analysis and verification directly.
+- Check delegation, depth, isolation and communication capabilities first.
+- In a parentless root session, treat integration edits, fixes after review and verification that writes even temporary artifacts as file modifications. Keep coordination, full-context decisions and final acceptance with the root, which may perform read-only analysis and verification directly.
 - Give explicit user requests for direct root-session changes priority within the active mode and permissions. Otherwise, if delegation is unavailable, explain the limitation and obtain user confirmation before the root makes any changes directly.
 - Use background execution only for suitable work with observable outcomes. If a required independent review lacks fresh context, report the limitation and leave it pending.
 - Honor current-session requests and verified continuations first. For new work, default to a parent-managed subagent session for “独立会话”, “新开一个会话”, independent tasks, fresh context and independent reviews. Choose the worktree separately. If required isolation or delivery is unavailable, explain the limitation before setup and ask before changing the execution method.
@@ -31,9 +31,9 @@ description: Decide how to divide, delegate, and verify work. Use for any root-s
 Preserve mandatory isolation and apply the session rules above to each assignment.
 
 1. Establish the outcome, scope, constraints, and evidence needed for acceptance. Inspect only enough context to identify useful boundaries.
-2. Look for questions that can be investigated separately, changes with distinct ownership, and checks that can be run independently. Delegate tightly coupled changes together to one owner. Keep decisions requiring full context with the parent and define a result it can verify from evidence.
-3. Treat a prescribed build-and-test workflow as one execution assignment, even when it is the entire request. Delegate the sequence together once the entry point and scope are clear. The parent checks the reported outcomes and artifacts. Route even a single verification command by whether it writes files.
-4. Delegate eligible work as soon as the brief is ready, before doing that work in detail yourself. For a bounded bug report with an open solution, hand off diagnosis and repair together, or delegate a distinct causal question when the parent must decide the fix. Reassess at handoffs and when new dependencies appear.
+2. Look for questions that can be investigated separately, changes with distinct ownership, and checks that can be run independently. Keep tightly coupled changes with one owner. Keep decisions requiring full context with the parent and define a result it can verify from evidence.
+3. Treat a prescribed build-and-test workflow as one execution assignment, even when it is the entire request. In root sessions, delegate the sequence together once the entry point and scope are clear. Check the reported outcomes and artifacts. Route even a single verification command by whether it writes files.
+4. In root sessions, delegate file modifications by default as soon as scope and acceptance criteria are clear, regardless of size, complexity or effort. For a bounded bug with an open solution, the root delegates diagnosis and repair together or delegates a distinct causal question first when it must decide the fix. Subagents may execute directly or delegate further within their permissions. Each delegating agent verifies its own assignments. Reassess at handoffs and when new dependencies appear.
 
 ## Select delegates
 
