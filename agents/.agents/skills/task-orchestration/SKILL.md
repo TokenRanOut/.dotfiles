@@ -1,6 +1,6 @@
 ---
 name: task-orchestration
-description: Decide how to divide, delegate, and verify work before substantial investigation or execution. Use for a prescribed build-and-test workflow, cross-service analysis, multi-module changes, or bug diagnosis and repair. A single request can involve independent lines of inquiry, a verification handoff, dependencies, or background work needing follow-up. Direct lookups, routine parallel reads, and trivial local edits use the ordinary workflow.
+description: Decide how to divide, delegate, and verify work. Use for new or independent session requests, independent tasks, fresh-context reviews, prescribed build-and-test workflows, cross-service analysis, multi-module changes, or bug diagnosis and repair. Direct lookups, routine parallel reads, and trivial local edits use the ordinary workflow unless delegation is requested.
 ---
 
 # task-orchestration
@@ -15,9 +15,11 @@ description: Decide how to divide, delegate, and verify work before substantial 
 ## Choose the session before delegating
 
 - Check delegation, depth, isolation and communication capabilities first. Use subagents for ordinary assignments where supported. At one level the origin assigns all work; with nesting each delegate verifies its own assignments. Without delegation, perform ordinary work locally in dependency order. Use background execution only for suitable work with observable outcomes. If a required independent review lacks fresh context, report the limitation and leave it pending.
-- For work the user wants to manage separately, keep setup and handoff in the originating session. Create an independent session only on explicit request or confirmation of a workflow naming that session. If the workflow already asks for confirmation, include the session, directory and reporting arrangement there. Respect explicit current-session requests.
+- Honor current-session requests and verified continuations first. For new work, default to a parent-managed subagent session for “独立会话”, “新开一个会话”, independent tasks, fresh context and independent reviews. Choose the worktree separately. If required isolation or delivery is unavailable, explain the limitation before setup and ask before changing the execution method.
+- Create a parentless root session only on explicit request for a root, top-level, non-subagent or separately user-managed session, or approval of a proposal identifying it as such. Keep setup and handoff in the origin. Include the root session, directory and reporting arrangement in any required setup confirmation.
 - For reuse, match an explicit ID, prior handoff or available session metadata to the task and directory. Ask about ambiguous candidates or unresolved continuations; a partial lookup does not establish absence.
-- Verify the requested context and delivery method are available before setup. Obtain agreement before changing them. The origin directly sends a focused follow-up or starts the authorized session with initial instructions in the verified directory. Report the available identifier, directory and result location. On failure report the blocker and completed setup; stop without creating a replacement.
+- If a verified subagent's worktree is missing, check that the same child can resume there. Confirm restoration of the existing task branch at its recorded path, follow the project's worktree procedure and verify the checkout before resuming that child. Stop and ask if the branch, path or ability to resume is uncertain.
+- For root sessions, verify the requested context and delivery method before setup. Obtain agreement before changing them. The origin directly sends a focused follow-up or starts the authorized root session with initial instructions in the verified directory. Report the available identifier, directory and result location. On failure report the blocker and completed setup; stop without creating a replacement.
 - Assign sole ownership of each change. Communicate scope, constraints, completed setup, dependencies and checks. Where supported, include a return address and request evidence. Queue authorized coordination, blockers and results behind active work unless immediate steering is requested. Surface delivery failures and results in the working session.
 - Treat successful handoff as work started. Keep the originating session available to the user and verify returned evidence before declaring completion.
 
@@ -45,6 +47,7 @@ Match the required judgment to the capabilities advertised by the active environ
 2. Give each delegate the goal, necessary context, scope, mode and permission limits, deliverable, and verification criteria. Have investigators survey their direction before pursuing individual leads, including weak but relevant ones. For independent reviews, provide only the permitted inputs in fresh context. Keep prior conclusions and expected findings with the parent; use a locator-only handoff when required.
 3. Continue useful work outside delegated scope. Incorporate returned evidence as it arrives. Read [background-and-artifacts.md](references/background-and-artifacts.md) for background work and temporary verification artifacts.
 4. Check decisive evidence against sources and changed artifacts, investigate gaps, and resolve conflicts. Verify the integrated outcome with the narrowest relevant end-to-end checks. The parent owns final delivery.
+5. For deliverables under verification, run applicable static checks, then request fresh-context independent review of all in-scope material against all requirements, including passing and unflagged items. Report unavailable review as pending. A review assignment returns its findings directly to the parent.
 
 ## Result
 

@@ -1,15 +1,15 @@
 ---
-name: review-code
+name: code-review
 description: Independently review local code for business logic, coding standards, change necessity, responsibility boundaries, and capability reuse. Use for read-only reviews of directories, files, and Git changes, including targets established by the conversation. Implementation and code walkthroughs are separate tasks.
 ---
 
-# review-code
+# code-review
 
 Use the child session workflow when the delegation requests it. Use the parent session workflow for user review requests.
 
 ## Activation
 
-- Manual example: "Use review-code to review the changes in this repository."
+- Manual example: "Use code-review to review the changes in this repository."
 - Automatic activation: The user requests a code review, a review of completed changes, or an independent assessment of responsibility boundaries and reuse in local code.
 - Independent review requires a fresh child session. Before launching it, verify explicit delegation authorization and active permissions. If authorization is missing, ask for it; if the mode or tools block delegation, report the coverage gap. A request for a walkthrough or ordinary self-check stays in the main session.
 
@@ -23,7 +23,7 @@ Use the child session workflow when the delegation requests it. Use the parent s
 6. Once the subagent reports back, verify its findings against the cited sources in the reviewed version and present the result by review dimension. Include a `file:line` reference for each confirmed finding and list open questions separately. State any gap in review coverage. Keep the directory unchanged, including caches and generated files.
 
 ```text
-Load the review-code skill and follow its child session workflow.
+Load the code-review skill and follow its child session workflow.
 Directory: {directory}
 Paths: {paths relative to the directory}
 Commit: {commit}

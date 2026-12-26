@@ -5,7 +5,6 @@ local status = require("editor.language.status")
 local text = require("editor.i18n").text
 
 M.capabilities = native.capabilities
-M.intellij_options = require("editor.language.providers.intellij").options
 
 function M.binary(name)
   local definition = catalog.get(name)

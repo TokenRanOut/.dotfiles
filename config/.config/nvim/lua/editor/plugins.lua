@@ -16,17 +16,49 @@ local function lockfile()
   return vim.fs.joinpath(vim.fn.fnamemodify(source, ":h:h:h"), "editor-lock.json")
 end
 
-local function git(dir, ...)
-  local result = vim.system({ "git", ... }, {
-    cwd = dir, text = true, env = { GIT_TERMINAL_PROMPT = "0" },
-  }):wait(900000)
-  assert(result.code == 0 and result.signal == 0, dir .. ": git " .. (...) .. " failed: " .. result.stderr)
-  return vim.trim(result.stdout)
+local function transient(message)
+  local lower = message:lower()
+  for _, reason in ipairs({
+    "curl 56 ", "curl 18 ", "curl 28 ", "curl 52 ", "curl 92 ", "gnutls recv error",
+    "unexpected disconnect", "early eof", "connection reset", "connection timed out",
+    "could not resolve host", "failed to connect", "http 429", "http 502", "http 503", "http 504",
+    "returned error: 429", "returned error: 502", "returned error: 503", "returned error: 504",
+  }) do
+    if lower:find(reason, 1, true) then return true end
+  end
+end
+
+local function progress(message)
+  if #vim.api.nvim_list_uis() > 0 then return print(message) end
+  io.stdout:write(message, "\n")
+  io.stdout:flush()
+end
+
+local function git(dir, action, ...)
+  -- Existing partial clones may still fetch missing objects during checkout.
+  local network = action == "fetch" or action == "checkout"
+  for attempt = 0, 3 do
+    local cmd = { "git" }
+    if attempt > 0 then vim.list_extend(cmd, { "-c", "http.version=HTTP/1.1" }) end
+    vim.list_extend(cmd, { action, ... })
+    local result = vim.system(cmd, {
+      cwd = dir, text = true, env = { GIT_TERMINAL_PROMPT = "0", LC_ALL = "C" },
+    }):wait(900000)
+    if result.code == 0 and result.signal == 0 then return vim.trim(result.stdout) end
+    local message = vim.trim(result.stderr or "")
+    if message == "" then message = "exit " .. result.code end
+    local reason = message:match("[^\n]*[Ee]rror:[^\n]*") or message:match("[^\n]*fatal:[^\n]*") or message
+    if attempt == 3 or not network or not (transient(message) or result.code == 124) then
+      error("git " .. action .. ": " .. reason, 0)
+    end
+    progress(("  Retry %d/3 (HTTP/1.1): %s"):format(attempt + 1, reason))
+    vim.wait(1000 * 2 ^ attempt)
+  end
 end
 
 local function checkout(dir, commit)
   if git(dir, "rev-parse", "--disambiguate=" .. commit) == "" then
-    git(dir, "fetch", "origin", commit)
+    git(dir, "fetch", "--depth=1", "origin", commit)
   end
   git(dir, "checkout", "--detach", "--no-overwrite-ignore", commit)
   assert(git(dir, "rev-parse", "HEAD") == commit, "Wrong commit: " .. dir)
@@ -34,22 +66,26 @@ end
 
 local function build(dir)
   vim.opt.runtimepath:prepend(dir)
-  assert(require("nvim-treesitter").update():wait(900000), "TSUpdate failed")
+  local ok, err = pcall(function()
+    assert(require("nvim-treesitter").update():wait(900000), "TSUpdate failed")
+  end)
   vim.opt.runtimepath:remove(dir)
+  if not ok then error(err, 0) end
 end
 
 local function clone(plugin)
   vim.fn.mkdir(root, "p")
   local tmp = assert(vim.uv.fs_mkdtemp(root .. "/.install-XXXXXX"))
   local ok, err = pcall(function()
-    git(tmp, "clone", "--filter=blob:none", "--no-checkout", "https://github.com/" .. plugin.repo .. ".git", ".")
+    git(tmp, "init", "--quiet")
+    git(tmp, "remote", "add", "origin", "https://github.com/" .. plugin.repo .. ".git")
     checkout(tmp, plugin.commit)
     if plugin.build then build(tmp) end
     assert(vim.uv.fs_rename(tmp, plugin.dir))
   end)
   if not ok then
     vim.fn.delete(tmp, "rf")
-    error(plugin.repo .. ": " .. err)
+    error(err, 0)
   end
 end
 
@@ -81,33 +117,46 @@ local function locked_plugins(features)
   return plugins, seen["lazy.nvim"]
 end
 
+local function apply(plugin, mode)
+  local dir = plugin.dir
+  local stat = vim.uv.fs_lstat(dir)
+  if not stat then
+    clone(plugin)
+    return "Installed"
+  end
+  if stat.type ~= "directory" or not vim.uv.fs_stat(dir .. "/.git") then
+    error("Invalid plugin directory: " .. dir, 0)
+  end
+  local update = git(dir, "rev-parse", "HEAD") ~= plugin.commit
+  if mode == "install" or not (update or plugin.build) then return "Skipped" end
+  if git(dir, "status", "--porcelain", "--untracked-files=all") ~= "" then
+    error("Local changes: " .. dir, 0)
+  end
+  if update then checkout(dir, plugin.commit) end
+  if plugin.build then build(dir) end
+  return "Synced"
+end
+
 -- Keep lazy.setup out of -l: it starts the editor and can rewrite the lockfile.
 function M.bootstrap(mode)
   assert(mode == "install" or mode == "sync", "Expected install or sync")
   local plugins = locked_plugins(M.features())
-  for _, plugin in ipairs(plugins) do
-    local dir = plugin.dir
-    local stat = vim.uv.fs_lstat(dir)
-    if stat then
-      assert(stat.type == "directory" and vim.uv.fs_stat(dir .. "/.git"), "Invalid plugin directory: " .. dir)
-      local head = git(dir, "rev-parse", "HEAD")
-      if mode == "sync" and (head ~= plugin.commit or plugin.build) then
-        assert(git(dir, "status", "--porcelain", "--untracked-files=all") == "", "Local changes: " .. dir)
-        plugin.update = head ~= plugin.commit
-      end
+  local counts, failures = { Installed = 0, Synced = 0, Skipped = 0 }, {}
+  for index, plugin in ipairs(plugins) do
+    local label = ("[%02d/%d] %s"):format(index, #plugins, plugin.repo)
+    progress(label)
+    local ok, status = pcall(apply, plugin, mode)
+    if ok then
+      counts[status] = counts[status] + 1
+      progress("  " .. status)
     else
-      plugin.missing = true
+      failures[#failures + 1] = plugin.repo .. ": " .. tostring(status)
+      progress("  Failed: " .. tostring(status))
     end
   end
-  for _, plugin in ipairs(plugins) do
-    local dir = plugin.dir
-    if plugin.missing then
-      clone(plugin)
-    elseif mode == "sync" then
-      if plugin.update then checkout(dir, plugin.commit) end
-      if plugin.build then build(dir) end
-    end
-  end
+  progress(("Installed: %d  Synced: %d  Skipped: %d  Failed: %d"):format(
+    counts.Installed, counts.Synced, counts.Skipped, #failures))
+  if #failures > 0 then error(table.concat(failures, "\n"), 0) end
 end
 
 function M.available()
@@ -124,7 +173,7 @@ function M.load(features)
     spec = specs, local_spec = false, concurrency = 5, git = { timeout = 900 },
     lockfile = lockfile(),
     checker = { enabled = false }, change_detection = { enabled = false }, rocks = { enabled = false },
-    install = { missing = true, colorscheme = { "graphite" } }, ui = { border = "rounded" },
+    install = { missing = vim.g.editor_doctor ~= true, colorscheme = { "graphite" } }, ui = { border = "rounded" },
     performance = { rtp = { reset = false } },
   })
   loaded = true

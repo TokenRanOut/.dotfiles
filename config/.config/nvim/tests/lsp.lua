@@ -820,7 +820,35 @@ local function workspace_symbol_errors(t)
   }, "同一后端的每种错误仅提示一次")
 end
 
+local function intellij_setup(t)
+  local backends = require("editor.language.backends")
+  local provider = require("editor.language.providers.intellij")
+  for _, lang in ipairs({ "java", "kotlin" }) do
+    if not backends.selected(lang, t.root) then
+      backends.warm(lang, t.root, t.root .. "/build.gradle.kts")
+      t.equal(backends.selected(lang, t.root), nil, "缺少可选服务时跳过预热")
+    end
+    assert(not package.loaded["intellij-server"], "探测候选服务时提前加载了 IntelliJ 插件")
+  end
+  local server = require("intellij-server")
+  local function registrations()
+    local result = {}
+    for _, event in ipairs(api.nvim_get_autocmds({ group = "IntellijServer", event = "FileType" })) do
+      result[event.pattern] = event.id
+    end
+    return result
+  end
+  local events = registrations()
+  assert(events.java and events.kotlin, "缺少 Java 或 Kotlin 的 FileType 事件")
+  t.equal(server.config.autostart, false, "选择器负责启动服务")
+  t.equal(#server.config.filetypes, 0, "插件跳过跨语言批量附加")
+  server.start = function() return 42 end
+  t.equal(provider.start(nil, provider.options(), api.nvim_get_current_buf()), 42, "使用已配置的服务")
+  t.equal(registrations(), events, "相同服务路径复用已有配置")
+end
+
 return {
+  { id = "intellij-setup", label = "IntelliJ 候选探测、插件初始化和复用", run = intellij_setup },
   { id = "lsp-native-skip", label = "Deno 跳过原生服务准备及嵌套 Node 根解析", run = native_skip },
   { id = "workspace-symbol-searching", label = "多服务查询进度、快速输入与范围切换", run = workspace_symbol_searching },
   { id = "lsp-startup-roots", label = "多构建根启动故障与恢复隔离", run = startup_roots },

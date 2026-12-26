@@ -21,9 +21,14 @@ M.super = {
 
 function M.binary()
   local kotlin, mason_kotlin = require("editor.language.providers.kotlin").binaries()
-  local ok, server = pcall(require, "intellij-server.server")
-  if not ok then return end
-  for _, path in ipairs({ server.find_binary() or "", vim.fn.exepath("intellij-server") }) do
+  -- Query the installed and bundled locations without triggering lazy.nvim setup.
+  local data = vim.fn.stdpath("data")
+  local launcher = "intellij-server" .. suffix
+  for _, path in ipairs({
+    vim.fs.joinpath(data, "intellij-server", "server", "bin", launcher),
+    vim.fs.joinpath(data, "lazy", "intellij-server.nvim", "server", "bin", launcher),
+    vim.fn.exepath("intellij-server"),
+  }) do
     local binary = jvm.binary(path)
     if binary and binary ~= kotlin and binary ~= mason_kotlin then
       if vim.fn.executable(vim.fs.joinpath(vim.fs.dirname(binary), "lsp-router" .. suffix)) == 1 then return binary end
@@ -34,7 +39,7 @@ end
 function M.options(binary)
   binary = binary or M.binary()
   return {
-    autostart = false, filetypes = {}, connection = { mode = "router" }, server_path = binary,
+    autostart = false, filetypes = { "java", "kotlin" }, connection = { mode = "router" }, server_path = binary,
     -- Router distributions from 1.0.86 accept fromWorkspace during initialization.
     fork_from_workspace = binary and require("editor.language.index_reuse").source or nil,
     root_dir = function(buf) return jvm.root(nil, buf) end, capabilities = native.capabilities(),
@@ -47,10 +52,18 @@ function M.prepare(_, _, _, binary)
   return M.options(binary)
 end
 
+function M.setup(config)
+  local intellij = require("intellij-server")
+  intellij.setup(config or M.options())
+  -- FileType registration needs nonempty patterns on 0.13. The plugin also
+  -- reads this list later to attach open files, which our backend selector owns.
+  intellij.config.filetypes = {}
+end
+
 function M.start(_, config, buf)
   local intellij = require("intellij-server")
-  if intellij.config.server_path ~= config.server_path or #(intellij.config.filetypes or {}) > 0 then
-    intellij.setup(config)
+  if intellij.config.server_path ~= config.server_path then
+    M.setup(config)
   end
   vim.fn.bufload(buf)
   return intellij.start(buf)

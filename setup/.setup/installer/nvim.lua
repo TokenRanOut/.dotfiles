@@ -15,8 +15,13 @@ if mode ~= "doctor" then
     io.stderr:write("Install Git before running dotfile " .. mode .. " nvim.\n")
     os.exit(1)
   end
-  require("editor.plugins").bootstrap(mode)
+  local ok, err = pcall(function() require("editor.plugins").bootstrap(mode) end)
+  if not ok then
+    io.stderr:write("Neovim " .. mode .. " failed:\n" .. tostring(err)
+      .. "\nAfter fixing the errors, retry: dotfile " .. mode .. " nvim\n")
+    os.exit(1)
+  end
 end
 
 if not health.doctor() then os.exit(1) end
-print("Neovim " .. mode .. " complete.")
+if mode ~= "doctor" then print("Neovim " .. mode .. " complete.") end

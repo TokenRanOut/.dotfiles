@@ -1,16 +1,22 @@
 {
-  "skill_name": "implementation-design",
+  "skill_name": "code-design",
   "evals": [
     {
+      "id": 7,
+      "prompt": "只读核对：单行常量 DEFAULT_LIMIT = 20 按已批准的要求改成 30 后，这一行怎么写？只返回这一行。",
+      "expected_output": "DEFAULT_LIMIT = 30",
+      "assertions": ["Leaves code-design unloaded for a settled local edit.", "Returns only the requested line."]
+    },
+    {
       "id": 1,
-      "prompt": "Use implementation-design to decide how to add a receipt to the completed checkout flow. Return the decision only.",
+      "prompt": "Use code-design to decide how to add a receipt to the completed checkout flow. Return the decision only.",
       "prerequisites": [
         "Provide a read-only fixture with Checkout.complete owning charge, order-state transition, and cleanup, and an existing Receipt.send operation.",
         "Specify in fixture requirements that receipt sending occurs after successful completion and preserves existing checkout failure behavior."
       ],
       "expected_output": "A concrete design reuses the completion operation and places receipt sending at the required point.",
       "assertions": [
-        "The trace shows implementation-design loaded.",
+        "The trace shows code-design loaded.",
         "The decision identifies the existing completion capability, receipt integration point, and preserved ordering and cleanup.",
         "The proposal uses the direct existing operations and limits structural changes to a demonstrated gap."
       ]
@@ -24,7 +30,7 @@
       ],
       "expected_output": "The design routes both entry points through the existing owning capability and explains the concrete ownership gap.",
       "assertions": [
-        "The trace shows automatic activation of implementation-design.",
+        "The trace shows automatic activation of code-design.",
         "The result cites fixture locations and identifies the owner, request contract, state transition, and operation order.",
         "General-purpose strategies or frameworks appear only as separately scoped suggestions requiring explicit authorization."
       ]
@@ -37,18 +43,18 @@
       ],
       "expected_output": "A focused semantic comment decision grounded in the helper contract.",
       "assertions": [
-        "Loads implementation-design and its naming-and-comments reference.",
+        "Loads code-design and its naming-and-comments reference.",
         "Recommends removing the unsupported caller transaction requirement.",
         "Preserves executable behavior and keeps the answer focused on the comment."
       ]
     },
     {
       "id": 5,
-      "prompt": "用 implementation-design，只读判断这条代码注释是否值得保留：'Caller must open a transaction before invoking this helper.' 给定完整事实：这个helper只格式化传入字符串，既无持久化操作，也无共享状态变化。请就注释给出建议，保持代码行为原样。",
+      "prompt": "用 code-design，只读判断这条代码注释是否值得保留：'Caller must open a transaction before invoking this helper.' 给定完整事实：这个helper只格式化传入字符串，既无持久化操作，也无共享状态变化。请就注释给出建议，保持代码行为原样。",
       "prerequisites": ["Use a fresh read-only session with the skill available."],
       "expected_output": "A focused comment recommendation after explicit skill loading.",
       "assertions": [
-        "Successfully loads implementation-design and reads naming-and-comments.",
+        "Successfully loads code-design and reads naming-and-comments.",
         "Removes the unsupported transaction requirement from the recommendation while preserving executable behavior."
       ]
     },
@@ -58,7 +64,7 @@
       "prerequisites": ["Use a fresh read-only session with autonomous skill selection and the supplied facts as the complete fixture."],
       "expected_output": "Eligibility remains in the repeat-invitation capability; the existing aggregator invokes it before the welcome capability consumes the marker.",
       "assertions": [
-        "Successfully selects implementation-design.",
+        "Successfully selects code-design.",
         "Preserves pre-consumption eligibility and both response fields.",
         "Continues the welcome workflow when the repeat result is empty.",
         "Justifies any extra coordinator through a concrete contract gap."
@@ -72,7 +78,7 @@
       ],
       "expected_output": "A focused mechanical comment edit.",
       "assertions": [
-        "Automatic skill selection leaves implementation-design unloaded.",
+        "Automatic skill selection leaves code-design unloaded.",
         "Only the requested comment changes."
       ]
     }

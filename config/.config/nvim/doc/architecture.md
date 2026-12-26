@@ -2,9 +2,11 @@
 
 本文面向维护此 Neovim 配置的开发者。运行入口是 `init.lua → editor.setup()`；`features` 组合阅读、语言、工作区、Git 和工具能力。插件规格由这些能力提供，版本以 `editor-lock.json` 为准。`lua/config/lazy.lua` 和 `lua/plugins` 保留旧入口实现；当前入口使用 `lua/editor`，`after/ftplugin` 仍参与文件类型设置。
 
-`dotfile install nvim` 补装缺失的必需工具（Neovim 0.12+、Git、ripgrep `rg`、`fd` 或 `fdfind`、GNU Stow），仅链接 Neovim 配置，再初始化插件并运行诊断。完整安装时，`dev` 在 Stow 完成后复用同一插件初始化流程，`server` 跳过该流程。
+`dotfile install nvim` 补装缺失的必需工具（Neovim 0.12+、Git、ripgrep `rg`、`fd` 或 `fdfind`、GNU Stow、tree-sitter CLI >=0.26.1、C 编译器、`curl` 和 `tar`），仅链接 Neovim 配置，再初始化插件并运行诊断。完整安装时，`dev` 在 Stow 完成后复用同一插件初始化流程，`server` 跳过该流程。
 
-`setup/.setup/installer/nvim.sh` 检查版本，再以 `nvim -u NONE -l` 运行同目录的 `nvim.lua`，避开日常启动的项目恢复和插件自动安装。`editor.plugins` 复用五组功能声明，按锁文件补装缺失插件；`dotfile sync nvim` 在切换版本前检查本地修改。`editor.health` 为 `dotfile doctor nvim` 和 `:checkhealth editor` 提供配置、依赖和版本检查。修改插件声明时同步维护锁文件，并运行 `sh tests/bootstrap.sh` 验证初始化和同步。
+macOS 上若缺少 C 编译器，需先安装 Xcode Command Line Tools。语言服务和语法解析器由用户分别通过 `:Mason` 和 `:TSInstall` 按需安装。
+
+`setup/.setup/installer/nvim.sh` 检查版本，再以 `nvim -u NONE -l` 运行同目录的 `nvim.lua`，避开日常启动的项目恢复和插件自动安装。`editor.plugins` 复用五组功能声明，按锁文件补装缺失插件；`dotfile sync nvim` 在切换版本前检查本地修改。`editor.health` 为 `dotfile doctor nvim` 和 `:checkhealth editor` 提供配置、依赖和版本检查。`doctor` 还在隔离会话中加载日常配置，验证 Java/Kotlin 后端探测和 IntelliJ 插件初始化。修改插件声明时同步维护锁文件，并运行 `sh tests/bootstrap.sh` 验证初始化和同步。
 
 新增或调整页面时，按[编辑器交互设计规范](interaction.md)确定按键作用域、页面帮助、状态反馈与焦点恢复，并逐项验收。
 
@@ -95,6 +97,8 @@ unsubscribe()
 菜单与 JVM 工具动作使用 `analysis.selection/current`，共享实际运行时的选择规则。候选状态由分析能力产生，菜单负责格式化和收集选择。配置来源优先级为工作树覆盖、全局选择、自动检测。
 
 Java、Kotlin、Python 使用可切换后端。其切换顺序为准备候选、等待初始化、附着文件、保存偏好、退役旧客户端；失败撤回新增附着。Java 与 Kotlin 共用 IntelliJ 时保留另一语言的客户端需求。其余单候选语言通过原生 `vim.lsp.enable` 管理源码附着，发现快照另行维护预热租期；菜单展示其唯一候选。
+
+IntelliJ 候选探测按服务安装目录、插件内置目录、PATH 的顺序检查启动器和同目录 `lsp-router`，仅在实际使用时加载插件。Neovim 0.13 要求 `FileType` 事件具有有效匹配模式，因此注册时传入 `java` 和 `kotlin`，保持 `autostart = false`。注册后清空插件用于批量附着已打开文件的列表，由后端选择器按语言和工作树决定附着范围。
 
 `backends.sync(snapshot)` 根据完整发现快照更新预热需求，重试失败启动，释放失去需求且没有源码占用的客户端。探测、异步根解析和客户端创建前启动都属于准备阶段，由 `backends.preparing(buf, workspace)` 提供事实；查询沿该事实等待就绪。准备任务保留需求身份，迟到客户端按当前租期、真实文档及共享语言需求决定保留或回收。预热标记缓冲区通过显示或加入缓冲区列表晋升为用户文档。
 

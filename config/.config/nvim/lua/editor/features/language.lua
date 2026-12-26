@@ -57,8 +57,7 @@ M.plugins = {
     "AlexandrosAlexiou/intellij-server.nvim", commit = "d4d4b3fa660ae298aa8961a2b6976ce7b7a2383f", lazy = true,
     dependencies = { "mfussenegger/nvim-dap" },
     cmd = { "IntellijServerInstall", "IntellijServerVersion", "IntellijServerLicense", "IntellijServerRun", "IntellijServerTest" },
-    main = "intellij-server",
-    opts = function() return require("editor.language.adapter").intellij_options() end,
+    config = function() require("editor.language.providers.intellij").setup() end,
   },
   { "mfussenegger/nvim-jdtls", lazy = true },
   {

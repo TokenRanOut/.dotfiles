@@ -1,4 +1,4 @@
-# OpenCode session operations
+# OpenCode root session operations
 
 Use only operations available in the current environment and permitted by the user's request. These examples reflect OpenCode v2.6.3.
 

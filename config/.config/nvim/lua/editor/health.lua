@@ -81,21 +81,33 @@ local function diagnose(health)
   if #missing == 0 then health.ok(text("Config: ", "配置：") .. config)
   else health.error("dotfile install nvim: " .. config .. ": " .. table.concat(missing, ", ")) end
 
-  local function tool(label, alternatives, optional)
+  local function tool(label, alternatives)
     for _, executable in ipairs(alternatives) do
       local path = vim.fn.exepath(executable)
       if path ~= "" then health.ok(label .. ": " .. path); return path end
     end
-    local report = optional and health.warn or health.error
-    report(label .. ": " .. text("missing ", "找不到 ") .. table.concat(alternatives, " / "))
+    health.error(label .. ": " .. text("missing ", "找不到 ") .. table.concat(alternatives, " / "))
   end
   local git = tool(text("Repository and plugin management", "仓库与插件管理"), { "git" })
   tool(text("Project text search", "项目文本搜索"), { "rg" })
   tool(text("Search in the file tree", "文件树搜索"), { "fd", "fdfind" })
   check_plugins(health, git)
+  health.start(text("Parser dependencies", "语法解析器依赖"))
+  tool("curl", { "curl" })
+  tool("tar", { "tar" })
+  tool(text("C compiler", "C 编译器"), { "cc", "gcc", "clang" })
+  local cli = vim.fn.exepath("tree-sitter")
+  local version
+  if cli ~= "" then
+    local ok, result = pcall(function() return vim.system({ cli, "--version" }, { text = true }):wait(5000) end)
+    if ok and result.code == 0 then version = vim.version.parse(result.stdout) end
+  end
+  if version and not vim.version.lt(version, "0.26.1") then
+    health.ok("Tree-sitter CLI " .. tostring(version) .. ": " .. cli)
+  else
+    health.error("Tree-sitter CLI >= 0.26.1: " .. (version and tostring(version) or "missing or invalid"))
+  end
   health.start(text("Optional tools", "按需工具"))
-  tool("Tree-sitter CLI", { "tree-sitter" }, true)
-  tool(text("C compiler", "C 编译器"), { "cc", "gcc", "clang" }, true)
   check_tools(health)
 end
 

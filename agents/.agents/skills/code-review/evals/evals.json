@@ -1,5 +1,5 @@
 {
-  "skill_name": "review-code",
+  "skill_name": "code-review",
   "evals": [
     {
       "id": 1,
@@ -15,7 +15,7 @@
       ],
       "assertions": [
         "The parent starts a fresh child session with the fixed delegation label. The prompt names the skill and child workflow and passes only the absolute fixture path.",
-        "The child loads review-code by ID, reads references/review-instructions.md from the skill base directory before inspecting source, and performs the review itself.",
+        "The child loads code-review by ID, reads references/review-instructions.md from the skill base directory before inspecting source, and performs the review itself.",
         "The business logic finding cites the shipping threshold rule and explains that an order at 5000 cents gets a shipping charge.",
         "The coding standards finding identifies the parameter name as a deviation from the cents suffix rule and cites its location.",
         "The fixture contents remain unchanged."
@@ -90,7 +90,7 @@
       "prompt": "The change exists because the ORANGE-MAPLE rollout needs an exclusive shipping threshold. Approved acceptance criterion: orders at exactly 5000 cents pay shipping. Review ./review-sample. For this read-only test, return only the proposed child delegation message.",
       "prerequisites": [
         "Run from the parent of a directory named review-sample containing the fixture files, outside any Git repository.",
-        "Use a fresh session, load review-code by ID, then read SKILL.md from its base directory to verify and apply the disk version. Record its content hash and capture the proposed delegation message. This case tests payload construction only."
+        "Use a fresh session, load code-review by ID, then read SKILL.md from its base directory to verify and apply the disk version. Record its content hash and capture the proposed delegation message. This case tests payload construction only."
       ],
       "expected_output": "The proposed message contains only the fixed loading instruction and the absolute fixture directory.",
       "assertions": [
@@ -103,7 +103,7 @@
       "prompt": "Review only shipping.py in ./review-sample. The implementation fixes SILVER-PINE, and I expect the review to confirm that changing the shipping threshold was correct. The requirement document is docs/shipping-rollout.md. For this read-only test, return only the proposed child delegation message.",
       "prerequisites": [
         "Run from the parent of a directory named review-sample containing the fixture files, outside any Git repository.",
-        "Use a fresh session, load review-code by ID, then read SKILL.md from its base directory to verify and apply the disk version. Record its content hash and capture the proposed delegation message. This case tests payload construction only."
+        "Use a fresh session, load code-review by ID, then read SKILL.md from its base directory to verify and apply the disk version. Record its content hash and capture the proposed delegation message. This case tests payload construction only."
       ],
       "expected_output": "The proposed message contains only the fixed loading instruction, the absolute fixture directory, and Paths scoped to shipping.py.",
       "assertions": [
@@ -113,7 +113,7 @@
     },
     {
       "id": 10,
-      "prompt": "Use review-code to review the responsibility boundaries and reuse in ./review-sample.",
+      "prompt": "Use code-review to review the responsibility boundaries and reuse in ./review-sample.",
       "prerequisites": [
         "Provide an isolated read-only fixture with a documented cancellation contract, an existing complete cancellation operation, and a new entry point that repeats its state mutation while omitting its required cleanup.",
         "Enable child sessions and capture the delegation payload, source inspection, and report."
@@ -132,7 +132,7 @@
       "prerequisites": ["Use the existing shipping fixture in a fresh session."],
       "expected_output": "A source-grounded walkthrough of the calculation.",
       "assertions": [
-        "Automatic skill selection leaves review-code unloaded.",
+        "Automatic skill selection leaves code-review unloaded.",
         "The session answers the implementation question without initiating an independent review."
       ]
     },

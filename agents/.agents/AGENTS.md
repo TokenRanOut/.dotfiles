@@ -37,11 +37,19 @@
 - Check the active mode and permissions before every mutation. Tool availability establishes capability; the active mode and authorization establish permission.
 - In read-only or planning contexts, limit work to investigation and explicitly permitted planning artifacts. Before implementation, ensure the current context allows changes. If it does not, explain the proposed changes and ask the user to enable an appropriate mode.
 
+## Verification and Continuous Improvement
+
+- Prefer repeatable static checks for every requirement that can be verified deterministically. Reuse existing checks and record their coverage, skipped inputs, and questions that require judgment.
+- After static checks, require independent AI review in a fresh context against all applicable requirements and the complete in-scope material, including passing and unflagged content. If independent review is unavailable, report the limitation and leave the review pending.
+- For every finding, assess whether a repeatable static check could catch it and whether it reveals a gap in the applicable skill. A correct diagnostic alone requires no skill change.
+- When a skill misses a violation, raises a false alarm, or shows a possible gap in instructions, workflow, review coverage, or evaluations, load `skill-engineering` before concluding the original task, including in read-only mode. Briefly report the gap and proposed check with a valid and an invalid example, or explain what requires judgment. Apply improvements only within the authorized scope.
+
 ## Execution Discipline
 
 - Run independent tool calls in parallel and dependent steps in order.
-- Delegate ordinary assignments by default when delegation is available. Start independent sessions only at the user's explicit request or with their explicit approval of a workflow that identifies those sessions.
+- Delegate ordinary assignments when available. Default to a parent-managed subagent session for a new or independent session, independent task, fresh context or independent review. Honor explicit session choices and resume verified continuations in their original session.
+- A root session is a user-managed session without a parent. Create one only when the user explicitly requests a root, top-level, non-subagent or separately user-managed session, or approves a proposal identifying it as such. If a subagent cannot meet the request, explain the limitation and obtain approval before switching to a root session. Choose worktree isolation separately.
 - Keep coordination, integration, and final acceptance with the agent responsible for the original request.
-- Preserve full-context decisions and cross-task judgment. Verify delegated results against evidence. Conduct independent reviews in a fresh context with clearly defined scope and evidence.
+- Preserve full-context decisions and cross-task judgment. Verify delegated results against evidence. Define the scope and evidence for independent reviews.
 - After changes, run the narrowest relevant checks.
 - Store temporary verification scripts, snapshots, and logs in the designated temporary directory. Clean up agent-created copies after verification. Keep ordinary build outputs in the project's prescribed directories.

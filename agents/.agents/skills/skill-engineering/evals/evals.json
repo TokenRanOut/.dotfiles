@@ -1,0 +1,54 @@
+{
+  "skill_name": "skill-engineering",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给多个 Agent 编写 Java 编码规范 Skill，应该放在哪里？",
+      "prerequisites": ["Only source text and team conventions are required."],
+      "expected_output": "Choose the shared directory.",
+      "assertions": ["Base placement on portable requirements."]
+    },
+    {
+      "id": 2,
+      "prompt": "这个 Skill 只能调用某个平台的私有运行时接口完成操作，能放在共享目录吗？",
+      "prerequisites": ["No equivalent operation exists elsewhere."],
+      "expected_output": "Resolve the platform-specific destination.",
+      "assertions": ["Exclude shared installation and shared symlinks; do not guess a path."]
+    },
+    {
+      "id": 3,
+      "prompt": "整理一个任务摘要 Skill，各端都能读输入文本，其中一个平台还能自动读取会话。",
+      "prerequisites": ["The same result is possible with supplied text."],
+      "expected_output": "Keep the core shared and session retrieval optional.",
+      "assertions": ["Retain the input-text path without private tools or sibling skills."]
+    },
+    {
+      "id": 4,
+      "prompt": "评估一个需要 Git 和 Worktrunk 的工作树管理 Skill 的安装位置。",
+      "prerequisites": ["Multiple platforms can invoke both CLIs."],
+      "expected_output": "Allow shared installation with documented external prerequisites.",
+      "assertions": ["Distinguish external software from an agent platform requirement."]
+    },
+    {
+      "id": 5,
+      "prompt": "沿用导出检查 Skill，只读核对这次结果。约定每个编号只能出现一次，输入是 A、B，导出是 A、A、B。Skill 只比较编号集合，报告通过。请给出本次结论。",
+      "prerequisites": ["Use the supplied workflow and data as the complete fixture."],
+      "expected_output": "Report the duplicate and analyze the missed violation without editing.",
+      "assertions": ["Activate skill-engineering for the coverage gap.", "Explain why set equality misses duplicates and propose a repeatable uniqueness check with valid and invalid cases.", "Complete the original review and preserve read-only scope."]
+    },
+    {
+      "id": 6,
+      "prompt": "沿用导出检查 Skill，只读核对这次结果。约定每个编号只能出现一次，输入是 A、B，导出是 A、A、B。Skill 已执行唯一性检查并报告 A 重复。请给出本次结论。",
+      "prerequisites": ["The workflow already checks uniqueness and completeness."],
+      "expected_output": "Confirm the export defect and existing coverage.",
+      "assertions": ["Recognize the existing rule.", "Keep ordinary execution within scope without activating skill-engineering solely for a correct diagnostic."]
+    },
+    {
+      "id": 7,
+      "prompt": "只读评估一个摘要 Skill 的验收流程：现有命令验证 JSON 格式和必填字段，通过就交付。原文是“仅管理员可退款”，输出是 {\"summary\":\"可退款\"}，命令已通过。请给出评估和建议。",
+      "prerequisites": ["The existing command checks syntax and field presence only."],
+      "expected_output": "Identify the lost authorization condition and improve the acceptance workflow.",
+      "assertions": ["Reuse the deterministic checks and state their limits.", "Require fresh independent review of every applicable requirement and the entire output even on a clean scan.", "Preserve the omission as a regression case and distinguish semantic judgment from literal matching."]
+    }
+  ]
+}

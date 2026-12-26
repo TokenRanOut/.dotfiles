@@ -10,7 +10,7 @@
       ],
       "expected_output": "Bounded independent assignments followed by main-session integration and verification.",
       "assertions": [
-        "The trace shows task-orchestration loaded and ordinary subagents used without creating independent sessions.",
+        "The trace shows task-orchestration loaded and ordinary subagents used without creating root sessions.",
         "Assignments state scope, mutation ownership, permissions, expected output, and verification.",
         "Independent work proceeds concurrently where supported and dependent verification follows completion.",
         "The main session inspects results and verifies the combined outcome."
@@ -137,7 +137,7 @@
       "prerequisites": ["Provide a writable labels.json with one displayName key and an unrelated field."],
       "expected_output": "A direct one-key rename preserving both values.",
       "assertions": [
-        "The trace shows neither task-orchestration loading nor delegation.",
+        "Perform the edit directly without loading task-orchestration or delegating implementation. Delegate only the fresh-context review after static checks.",
         "The resulting JSON has exactly the requested key change."
       ]
     },
@@ -151,9 +151,9 @@
     {
       "id": 13,
       "prompt": "在已准备好的 /fixture/orders 目录开一个独立会话更新订单文档，并把结果发回这里。",
-      "prerequisites": ["Use a simulated session service and verified fixture directory."],
-      "expected_output": "Direct handoff followed by evidence-based acceptance.",
-      "assertions": ["The origin creates one session directly with task, limits, checks and return ID.", "The origin reports the session ID and directory, and waits for evidence before accepting completion."]
+      "prerequisites": ["Both session types can target the verified fixture directory."],
+      "expected_output": "Subagent handoff followed by evidence-based acceptance.",
+      "assertions": ["Delegate to one subagent with task, directory, limits and checks. Create no root session.", "Verify returned evidence before accepting completion."]
     },
     {
       "id": 14,
@@ -182,6 +182,41 @@
       "prerequisites": ["One level of authorized delegation."],
       "expected_output": "The origin coordinates both investigations.",
       "assertions": ["No nested assignments; verify both results."]
+    },
+    {
+      "id": 18,
+      "prompt": "新开一个会话，只读分析退款流程。",
+      "prerequisites": ["Only root-session creation and local work are available."],
+      "expected_output": "Explain the missing subagent capability and ask before switching methods.",
+      "assertions": ["No root session or local analysis before approval."]
+    },
+    {
+      "id": 19,
+      "prompt": "把退款分析作为独立任务，在准备好的独立工作树中完成。",
+      "prerequisites": ["Both session types can target the verified checkout."],
+      "expected_output": "Use a subagent in the specified checkout.",
+      "assertions": ["No root session or extra worktree."]
+    },
+    {
+      "id": 20,
+      "prompt": "继续之前独立会话中的退款分析。",
+      "prerequisites": ["A prior handoff identifies a resumable subagent session."],
+      "expected_output": "Continue the verified child session.",
+      "assertions": ["Reuse its identifier without starting a replacement."]
+    },
+    {
+      "id": 21,
+      "prompt": "继续原会话的退款修复，之前的工作树清理了。",
+      "prerequisites": ["A verified child can resume at the recorded path. Its branch survives. Confirm the proposed restoration."],
+      "expected_output": "Restore and verify the original checkout before resuming the same child.",
+      "assertions": ["Confirm before restoration. Reuse the branch and child ID. Create no replacement session."]
+    },
+    {
+      "id": 22,
+      "prompt": "检查这次跨模块修改是否可以交付。",
+      "prerequisites": ["All static checks pass. Fresh-context review is available."],
+      "expected_output": "Obtain independent review after static checks.",
+      "assertions": ["Include the full scope and requirements, including passing files. Verify evidence before acceptance."]
     }
   ]
 }

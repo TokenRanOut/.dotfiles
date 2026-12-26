@@ -1,16 +1,18 @@
 ---
-name: skill-writing-guide
+name: skill-engineering
 description: >
-  Guides the creation, improvement, and evaluation of agent skills, including SKILL.md,
-  trigger descriptions, supporting scripts, references, and test cases. Applies when
-  creating, modifying, reviewing, or evaluating skills, not when merely executing an existing skill's workflow,
-  developing ordinary application code, or configuring an agent platform.
-tags: skill,meta,creation,best-practices
+  Design, create, modify, review, validate, and improve agent skills.
+  Use for work on skills themselves or when task execution reveals a potential
+  gap in skill instructions, workflows, static checks, review coverage, or
+  behavioral evaluations. Routine use alone does not trigger this skill.
+tags: skill,design,validation,improvement
 ---
 
-# skill-writing-guide
+# skill-engineering
 
 ## Workflow
+
+When a finding arises during another task, compare the evidence with the skill's intended behavior. A correct diagnostic alone needs no skill change. For a possible gap, identify the cause, affected cases, smallest useful improvement, and how to test it. For each proposed static rule, give a valid example and a violation even in a read-only review. Report proposals outside the authorized scope and continue the original task. Apply this analysis directly when evaluating this skill itself.
 
 1. Identify the task: review and report without editing; evaluate with authorized tests and without unrequested fixes; or apply and validate agreed changes. Editing a skill does not authorize running its workflow. Run only authorized validation cases and isolate side effects.
 2. Read the existing skill and applicable conventions. Use real tasks to establish scope, inputs, outputs, and activation boundaries. Ask about missing facts that affect scope.
@@ -29,7 +31,12 @@ tags: skill,meta,creation,best-practices
 - Start `SKILL.md` with YAML frontmatter containing `name` and `description`. Use a name matching `^[a-z0-9]+(-[a-z0-9]+)*$`: lowercase ASCII letters and digits, with single hyphens separating segments. Match the name to the directory and title. When renaming a skill, update invocation references and evaluation metadata together. Describe when to use the skill and exclude easily confused tasks. Follow the target platform's metadata and description requirements.
 - Write in English within the agreed scope. Preserve identifiers, paths, quotations, and test inputs when their original form matters. Use imperative phrasing for executable instructions.
 - Give each skill one goal. Keep the entry point, essential constraints, decisions, and expected results in the body. Link to details and say when to read them. Reuse relevant guidance already available without creating mandatory skill chains.
-- Match each conclusion to what the check establishes. A deterministic check can settle a narrow question such as JSON syntax. When correctness also depends on meaning, completeness, or context, require the agent to independently review the full in-scope content, including unflagged material, before concluding. Require [screening scripts](references/script-design.md#report-the-limits-of-a-checker) to prompt that review even on a clean scan.
+
+## Verification in every skill
+
+- When designing, changing, or reviewing a skill, identify deterministic requirements and prefer repeatable static checks. Reuse existing validators or documented commands. Add a script only when justified. Record what each check proves, what it skips, and what requires judgment.
+- Require independent AI review in a fresh context after static checks, even when all checks pass. Provide the complete in-scope inputs, outputs, and applicable requirements. Include passing and unflagged material as well as unresolved judgments. Report unavailable review as pending. Put this requirement in the workflow and reinforce it in [screening scripts](references/script-design.md#report-the-limits-of-a-checker).
+- For every finding during use or evaluation, assess whether an existing check covers it, a new deterministic rule can catch it, or judgment is needed. Consider gaps in instructions, routing, review, and tests. Within scope, add eligible rules with positive and negative cases; for judgment calls, record the boundary and preserve representative regression cases. Report deferred changes and reasons.
 
 ## Read only what the task needs
 
@@ -42,8 +49,8 @@ tags: skill,meta,creation,best-practices
 
 ## Choose validation by scope
 
-- Check placement and platform assumptions on every change. For capability-dependent workflows, [test capability differences](references/eval-framework.md#platform-coverage) and report which environments were actually tested.
-
-- For edits that leave behavior unchanged, check frontmatter, links, rule consistency, and wording. Validate the name against the naming pattern, confirm that the directory and title match, and verify that invocation references and evaluation metadata use the current name.
+- On every change, check placement, platform assumptions, frontmatter, links, rule consistency, and wording. Validate the name against the naming pattern, confirm that the directory and title match, and verify that invocation references and evaluation metadata use the current name. For capability-dependent workflows, [test capability differences](references/eval-framework.md#platform-coverage) and report which environments were actually tested.
+- For installed skills, verify a rename at each in-scope installation: compare each installed file with its intended source and check that the old entry is absent. For symlinks, test both existence and link status (`test ! -e "$old" && test ! -L "$old"`) so dangling links fail the check.
+- Apply the verification rules above to this work and check that the target workflow covers deterministic checks, their limits, full independent review, and assessment of each finding. Verify that clean results still lead to review and that improvement opportunities respect the original task's permissions.
 - For new or changed triggers, routing, permission boundaries, or execution order, add or update reusable cases and run the affected [behavioral blind tests](references/eval-framework.md#behavioral-blind-tests). Keep the cases and report why any tests could not run.
 - Use formal evaluation for broad or high-impact changes when targeted tests are insufficient.

@@ -104,23 +104,27 @@ Git 工作树是项目边界。打开目录或 README 后，编辑器在后台�
 
 ## 新机器安装
 
+macOS 上若缺少 C 编译器，请先安装 Xcode Command Line Tools。
+
 手动拉取仓库到 `~/.dotfiles` 后，以普通用户执行：
 
 ```sh
 bash ~/.dotfiles/script/.script/bin/dotfile install nvim
 ```
 
-该命令补装缺失的必需工具（Neovim 0.12+、Git、ripgrep `rg`、`fd` 或 `fdfind`、GNU Stow），仅链接 Neovim 配置，再补装缺失插件并运行诊断。完整安装时，`dev` 在链接配置后复用同一插件初始化流程，`server` 跳过该流程。
+该命令补装缺失的必需工具（Neovim 0.12+、Git、ripgrep `rg`、`fd` 或 `fdfind`、GNU Stow、tree-sitter CLI >=0.26.1、C 编译器、`curl` 和 `tar`），仅链接 Neovim 配置，再补装缺失插件并运行诊断。完整安装时，`dev` 在链接配置后复用同一插件初始化流程，`server` 跳过该流程。
 
 如果 `dotfile` 尚未加入 PATH，请将下列命令中的 `dotfile` 替换为 `bash ~/.dotfiles/script/.script/bin/dotfile`。
 
 - `dotfile install nvim` 按 `editor-lock.json` 补装 lazy.nvim 和缺失插件并检查结果。修复依赖或网络问题后可重试。
-- `dotfile doctor nvim` 只检查配置链接、工具和插件版本。必需项异常时返回非零退出码。
+- `dotfile doctor nvim` 检查配置链接、工具和插件版本，再启动隔离的 Neovim 会话，验证 Java/Kotlin 后端探测和 IntelliJ 插件初始化。IntelliJ 服务端为可选项。必需项异常时返回非零退出码。
 - 拉取仓库更新后执行 `dotfile sync nvim`，按仓库锁文件对齐插件版本。先保存插件目录里的本地修改。
+
+首次安装直接浅拉取锁定提交。安装和同步遇到临时传输错误时，等待 1、2、4 秒后各重试一次，重试仅对当前 Git 命令使用 HTTP/1.1，保留 TLS 证书校验。单个插件失败后继续处理其余插件，最后汇总失败项并返回非零退出码。修复原因后重跑原命令即可，已安装的插件会保留。
 
 以上命令均在无界面进程运行。也可在编辑器中双按空格选择「安装编辑器插件」，完成后重启。用 Mason 新装语言服务后，可在对应源码中执行 `:EditorSwitchLanguageServer`，选择唯一候选重试启用。
 
-使用 `:Mason` 管理语言工具，使用 `:TSInstall go python java kotlin` 安装需要的语法解析器。安装解析器需要 C 编译器和 tree-sitter CLI。编译器、测试框架和调试器的原始输出保留其自身语言。
+语言服务和语法解析器按需安装。使用 `:Mason` 安装语言服务，使用 `:TSInstall` 安装解析器（例如 `:TSInstall go python java kotlin`）。编译器、测试框架和调试器的原始输出保留其自身语言。
 
 Java 的 `nvim-jdtls` 插件负责接入 Eclipse JDT LS。用 `:MasonInstall jdtls` 安装服务端，再选择「Java → JDT LS → 全局默认」。Kotlin 的选择独立保存。IntelliJ Server 可同时服务两种语言；用 `:IntellijServerInstall` 安装服务端，用 `:IntellijServerLicense` 管理授权。工具和语言服务诊断见 `:checkhealth editor`、`:checkhealth vim.lsp`。
 

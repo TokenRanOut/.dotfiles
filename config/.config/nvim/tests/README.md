@@ -5,12 +5,13 @@
 在 Neovim 配置目录运行。完整验收需要 Neovim 0.12+、`rg`、`fd`、Git、GNU Stow、`rsync`，以及已按 `editor-lock.json` 安装的插件。UI 自检和列出用例只需要 Neovim。
 
 ```sh
-sh tests/bootstrap.sh                 # 隔离 HOME，用本地插件快照验证 dotfile install nvim、dotfile doctor nvim 和 dotfile sync nvim
+sh tests/bootstrap.sh                 # 隔离 HOME，验证独立安装、传输重试、失败恢复、诊断和锁定版本同步
 sh tests/check.sh                    # 业务契约独立脚本与真实 UI 全量验收
 nvim -u NONE -i NONE -n -l tests/jdt_startup.lua # 真实 JDT、项目 JVM、Maven settings 和 Lombok
 sh tests/run.sh --self-test           # 独立验证 UI 驱动
 sh tests/run.sh                       # 全部交互场景，分别使用 80×34 和 140×34
 sh tests/run.sh --list                # 查看单项名称
+sh tests/run.sh --case intellij-setup # Java/Kotlin 候选探测保持惰性，实际注册 FileType 并复用配置
 sh tests/run.sh --case theme          # 双语查找、实时预览、取消和重启
 sh tests/run.sh --case commands       # 执行内置和临时注册的 Ex 命令
 sh tests/run.sh --case seeded-search  # 光标词、选区、可视模式面板

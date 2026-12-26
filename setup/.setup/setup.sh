@@ -19,7 +19,6 @@ readonly BASE_PACKAGE_LIST=(
     fzf
     direnv
     ripgrep
-    tree-sitter-cli
 )
 
 readonly DEVELOP_PACKAGE_LIST=(
@@ -117,11 +116,13 @@ install_packages() {
         "dev")
             all_package_list+=("${DEVELOP_PACKAGE_LIST[@]}")
             if [[ $OSTYPE == linux-gnu* ]]; then
-                all_package_list+=(zip unzip)
+                all_package_list+=(zip unzip tar gzip coreutils)
+            else
+                all_package_list+=(tree-sitter-cli)
             fi
             ;;
         "server")
-            all_package_list+=("${SERVER_PACKAGE_LIST[@]}")
+            all_package_list+=("${SERVER_PACKAGE_LIST[@]}" tree-sitter-cli)
             ;;
         *)
             echo "Usage: $0 <dev|server|nvim>"
@@ -141,6 +142,23 @@ install_nvim() {
     command -v git >/dev/null || packages+=(git)
     command -v rg >/dev/null || packages+=(ripgrep)
     command -v stow >/dev/null || packages+=(stow)
+    command -v curl >/dev/null || packages+=(curl)
+    if ! command -v tar >/dev/null; then
+        if [[ $OSTYPE == darwin* ]]; then packages+=(gnu-tar); else packages+=(tar); fi
+    fi
+    if ! command -v cc >/dev/null && ! command -v clang >/dev/null && ! command -v gcc >/dev/null; then
+        case "$OSTYPE" in
+            darwin*) echo "Install Xcode Command Line Tools with xcode-select --install first." >&2; return 1 ;;
+            freebsd*) packages+=(llvm) ;;
+            *) packages+=(gcc) ;;
+        esac
+    fi
+    if [[ $OSTYPE == linux-gnu* ]]; then
+        command -v gzip >/dev/null || packages+=(gzip)
+        command -v sha256sum >/dev/null || packages+=(coreutils)
+    else
+        command -v tree-sitter >/dev/null || packages+=(tree-sitter-cli)
+    fi
     local need_fd=false
     command -v fd >/dev/null || command -v fdfind >/dev/null || need_fd=true
     if [[ ${#packages[@]} -gt 0 || $need_fd == true ]]; then
@@ -175,6 +193,7 @@ exit_if_root() {
 exit_if_root
 PROFILE="${1:-}"
 if [[ $PROFILE == nvim ]]; then
+    export PATH="$HOME/.local/bin:$PATH"
     install_nvim || exit 1
     exec bash "$(dirname "$0")/installer/nvim.sh" install
 fi

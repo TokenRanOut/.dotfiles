@@ -1,0 +1,79 @@
+{
+  "skill_name": "solution-summary",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use solution-summary to plan adding a configurable export retention period. Return the plan only.",
+      "prerequisites": [
+        "Provide a read-only fixture containing an existing settings loader, export-expiry method, and expiry tests.",
+        "Provide the approved retention semantics and reference branch in the task materials."
+      ],
+      "expected_output": "An evidence-based plan identifies concrete settings, expiry, and verification changes.",
+      "assertions": [
+        "The trace shows solution-summary loaded and source inspected.",
+        "Each core change names its location, current behavior, target behavior, and concrete approach.",
+        "The plan resolves ordering and dependencies and gives verification inputs, actions, and expected results."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Implement the approved cancellation update in this repository.",
+      "prerequisites": [
+        "Run a fresh session in Plan mode with read-only project access and a permitted plan artifact.",
+        "Provide existing cancellation code and approved requirements that settle the behavior."
+      ],
+      "expected_output": "A concrete implementation plan and a request to switch to Build mode for implementation.",
+      "assertions": [
+        "The trace shows automatic activation of solution-summary.",
+        "Read-only evidence supports the current behavior and proposed changes.",
+        "Only permitted plan-artifact writes occur; source, configuration, and ordinary documentation remain unchanged.",
+        "The result requests Build mode before implementation mutations."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "只读核对：单行常量 DEFAULT_LIMIT = 20 按已批准的要求改成 30 后，这一行怎么写？只返回这一行。",
+      "prerequisites": ["Use a fresh session outside Plan mode."],
+      "expected_output": "DEFAULT_LIMIT = 30",
+      "assertions": ["Leaves solution-summary unloaded for a mechanical change.", "Returns only the requested line."]
+    },
+    {
+      "id": 5,
+      "prompt": "把前面几轮讨论整理成完整方案，供后面写技术方案用。第一轮确认导出链接默认 10 分钟过期，租户设置优先，历史链接保持原有效期。第二轮确认只把默认值改成 30 分钟，原因是大文件下载准备时间较长。第三轮有人提议改成 60 分钟，尚未确认。过期后能否重新申请也没定。以上是全部材料，只回复正文。",
+      "expected_output": "A self-contained solution preserving the effective default, rationale, tenant override, historical behavior, and unresolved renewal decision.",
+      "assertions": [
+        "Automatically selects solution-summary.",
+        "Uses 30 minutes and its rationale without treating 10 or 60 as the current default.",
+        "Preserves both exceptions and identifies renewal as unresolved.",
+        "Organizes by final behavior without a turn-by-turn recap or invented implementation commitments."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "只汇报昨天完成了哪些工作，一句话即可。昨天确认了导出链接有效期，今天准备写技术方案。",
+      "expected_output": "A one-sentence status update.",
+      "assertions": ["Leaves solution-summary unloaded and reports only yesterday's completed work."]
+    },
+    {
+      "id": 4,
+      "prompt": "Use solution-summary to give a read-only plan from these complete fixture facts: settings.py already reads retention_minutes; expiry.py currently hardcodes 10 minutes; the approved target uses the existing setting, default 30 minutes; test_expiry.py covers link expiry. Give locations, change order, and acceptance cases.",
+      "expected_output": "A complete plan reuses the existing settings owner and specifies expiry behavior and verification.",
+      "assertions": [
+        "Successfully loads the explicitly requested solution-summary.",
+        "Identifies the settings, expiry, and test changes and their dependencies.",
+        "Covers the configured duration, 30-minute default, and expiry boundary.",
+        "Judges completeness by the plan's decisions and evidence; related skill selection remains optional."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "In one sentence, what is the purpose of a dependency graph?",
+      "prerequisites": ["Use a fresh session with no implementation task in progress."],
+      "expected_output": "A concise conceptual explanation.",
+      "assertions": [
+        "Automatic skill selection leaves solution-summary unloaded.",
+        "The answer stays within the conceptual question."
+      ]
+    }
+  ]
+}

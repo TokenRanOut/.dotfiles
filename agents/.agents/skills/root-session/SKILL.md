@@ -1,11 +1,11 @@
 ---
-name: independent-task
-description: Start or continue a separately managed task, including analysis, design, review, troubleshooting, writing or implementation. Use when the user requests an independent task or session, or asks to perform work in a separate worktree. Exclude ordinary in-session work, routine subagent delegation and worktree preparation or cleanup alone.
+name: root-session
+description: Start or resume a parentless, user-managed session. Use for explicit root, top-level, non-subagent or separately user-managed sessions, approved root-session proposals and verified root-session continuations. Generic new or independent sessions, independent tasks, fresh-context reviews and worktree requests alone default to ordinary task coordination.
 ---
 
-# independent-task
+# root-session
 
-Start or resume the user's task in an independent session by default. Keep setup, coordination and final acceptance in the originating session. Create a session only on explicit user request or confirmation of a proposal that includes it.
+Keep setup, coordination and final acceptance in the originating session. Create a root session only when the user explicitly requests one (including “根会话”, “顶层会话”, “非子代理会话” or a session they manage separately) or approves a proposal identifying it as a root session. A generic request for an independent session (“独立会话”) defaults to a subagent. Worktree isolation and unavailable subagents confer no permission to create a root session.
 
 ## Identify the task and execution directory
 
@@ -15,10 +15,10 @@ Start or resume the user's task in an independent session by default. Keep setup
 
 ## Choose an execution context before setup
 
-- Respect requests for a fresh or current session. Otherwise match the supplied ID, prior handoff or available metadata to the task and absolute directory, including historical paths. A shared path alone is insufficient. Ask about ambiguous matches or unresolved continuations. Never infer absence from an incomplete search.
+- Respect requests for a fresh or current session. Otherwise verify root-session status and match the supplied ID, prior handoff or available metadata to the task and absolute directory, including historical paths. A shared path alone is insufficient. Ask about ambiguous matches or unresolved continuations. Never infer absence from an incomplete search.
 - For new work, creation with initial instructions suffices if the user can access the result there. For continuation, a verified target and a way to send the follow-up suffice. If automatic reporting is unavailable, disclose where to view the result; obtain agreement before changing a requested delivery method.
 - If required isolation or communication is unavailable, stop before setup. Explain the limitation and ask before switching to local work unless the user already permits it. Preserve mandatory fresh context.
-- Without a dedicated worktree, proceed directly to delivery. For authorized local work ensure reliable directory targeting and verify or prepare only the checkout. For an independent session needing a worktree use this table:
+- Without a dedicated worktree, proceed directly to delivery. For authorized local work ensure reliable directory targeting and verify or prepare only the checkout. For a root session needing a worktree use this table:
 
 | Task worktree | Task session | Action |
 | --- | --- | --- |
@@ -47,8 +47,9 @@ Start or resume the user's task in an independent session by default. Keep setup
 
 ## Deliver and verify
 
-- Keep the origin in place for independent work. Send the follow-up to the verified session, queuing behind active work unless immediate steering was requested. If safe delivery is unavailable, defer until idle. For new work start the authorized session with a title, verified directory, authorized mode and initial instructions. Report its available identifier and directory. On failure report the blocker and retained resources; stop without automatic retry or local execution.
+- Keep the origin in place for root-session work. Send the follow-up to the verified session, queuing behind active work unless immediate steering was requested. If safe delivery is unavailable, defer until idle. For new work start the authorized root session with a title, verified directory, authorized mode and initial instructions. Report its available identifier and directory. On failure report the blocker and retained resources; stop without automatic retry or local execution.
 - Include the task identity, authorized scope, path, applicable branch, checks and reporting arrangement. State that setup is complete: execute the underlying task directly without repeating session or worktree setup. When supported, supply a return address and request a queued reply with evidence. On delivery failure surface the result and error in the task session. Verify evidence before declaring completion.
 - If already in the selected session, execute locally without self-messaging.
 - For authorized local execution switch to the target directory if needed and supported, then verify it in a subsequent call. Otherwise explicitly target it in every operation. Stop if reliable targeting is impossible.
 - Require the executing session to check its directory and applicable branch, follow local instructions, perform only authorized work and return results and evidence, including changed files and checks when applicable. Preserve the worktree and branch; do not automatically commit, merge, push or remove them.
+- For deliverables under verification, include applicable static checks followed by fresh-context independent review of all in-scope material against all requirements, including passing and unflagged items. Verify returned evidence and report unavailable review as pending. A review assignment returns its findings directly without starting another review.

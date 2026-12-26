@@ -104,25 +104,29 @@ To revisit a notification, search the command palette for `messages`.
 
 ## Set up a machine
 
+On macOS, install Xcode Command Line Tools first if you lack a C compiler.
+
 For Neovim alone, check out the repository at `~/.dotfiles` and run this as your regular user:
 
 ```sh
 bash ~/.dotfiles/script/.script/bin/dotfile install nvim
 ```
 
-This installs any missing tools (Neovim 0.12+, Git, ripgrep `rg`, `fd` or `fdfind`, and GNU Stow), links only the Neovim configuration, installs missing plugins and runs diagnostics. The full `dev` installer uses the same plugin initialization after linking the dotfiles. The `server` profile skips that step.
+This installs any missing tools (Neovim 0.12+, Git, ripgrep `rg`, `fd` or `fdfind`, GNU Stow, tree-sitter CLI >=0.26.1, a C compiler, `curl` and `tar`), links only the Neovim configuration, installs missing plugins and runs diagnostics. The full `dev` installer uses the same plugin initialization after linking the dotfiles. The `server` profile skips that step.
 
 If `dotfile` is not on your PATH, use `bash ~/.dotfiles/script/.script/bin/dotfile` in its place below.
 
 - `dotfile install nvim` installs missing plugins and checks the result. Retry after fixing dependencies or connectivity.
-- `dotfile doctor nvim` checks configuration links, tools and plugin revisions without installing anything. Required failures yield a nonzero exit code.
+- `dotfile doctor nvim` checks configuration links, tools and plugin revisions, then starts an isolated Neovim session to check Java/Kotlin backend discovery and IntelliJ plugin setup. The IntelliJ server is optional. Required failures yield a nonzero exit code.
 - After pulling repository changes, use `dotfile sync nvim` to match `editor-lock.json`. Save local plugin edits first.
+
+New installs fetch only the pinned revision with a shallow fetch. For transient transfer errors, install and sync retry after 1, 2 and 4 seconds using HTTP/1.1 for that Git command only. TLS verification stays enabled. Failed plugins are listed at the end and the command exits with a nonzero status. Fix the reported issues and rerun the same command to keep the successful installs.
 
 All three commands run headlessly. Inside Neovim, you can also press Space twice and choose **Install editor plugins**, then restart.
 
 First installation checks out the lazy.nvim revision pinned in `editor-lock.json`. After installing a language server with Mason, run `:EditorSwitchLanguageServer` in a source file and select the sole backend to retry activation.
 
-Use `:Mason` for language tools and `:TSInstall go python java kotlin` for syntax parsers you need. Installing parsers requires a C compiler and the tree-sitter CLI. Compiler, test runner and debugger output is shown in the language of the underlying tool.
+Install language servers and syntax parsers as needed. Use `:Mason` for language servers and `:TSInstall` for parsers (for example, `:TSInstall go python java kotlin`). Compiler, test runner and debugger output is shown in the language of the underlying tool.
 
 For Java, the `nvim-jdtls` plugin connects to Eclipse JDT LS. Use `:MasonInstall jdtls` to install the server, then choose **Java → JDT LS → Global default**. Kotlin has its own preference. IntelliJ Server can serve both languages; use `:IntellijServerInstall` to install it and `:IntellijServerLicense` to manage its license. For diagnostics use `:checkhealth editor` or `:checkhealth vim.lsp`.
 
