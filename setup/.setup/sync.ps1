@@ -48,17 +48,26 @@ function Plan-Item($source, $destination, $nearest) {
     }
 }
 
-foreach ($entry in $mapping.GetEnumerator()) {
+:mappingLoop foreach ($entry in $mapping.GetEnumerator()) {
     $source = Get-Item -LiteralPath (Join-Path $repo $entry.Key) -Force
     $destination = [Environment]::ExpandEnvironmentVariables($entry.Value)
     $parentPath = Split-Path $destination
-    $parent = Get-ExistingItem $parentPath
-    if ($parent -and (!$parent.PSIsContainer -or $parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-        $conflicts.Add($parent.FullName)
-        continue
+    # Inspect %USERPROFILE% and each descendant before looking up the next component.
+    $nearest = $null
+    foreach ($part in (Split-Path $entry.Value) -split '[/\\]') {
+        $path = if ($nearest) { Join-Path $nearest $part } else { [Environment]::ExpandEnvironmentVariables($part) }
+        $parent = Get-ExistingItem $path
+        if (!$parent) {
+            if (!$nearest) { throw "Missing USERPROFILE: $path" }
+            $directories.Add($parentPath)
+            break
+        }
+        if (!$parent.PSIsContainer -or $parent.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            $conflicts.Add($path)
+            continue mappingLoop
+        }
+        $nearest = $path
     }
-    $nearest = if ($parent) { $parent.FullName } else { $env:USERPROFILE }
-    if (!$parent) { $directories.Add($parentPath) }
     Plan-Item $source $destination $nearest
 
     # Check each mapping before pulling even when all its links already exist.

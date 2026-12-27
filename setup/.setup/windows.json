@@ -1,4 +1,6 @@
 {
   "agents/.agents/skills": "%USERPROFILE%/.agents/skills",
-  "agents/.agents/AGENTS.md": "%USERPROFILE%/.agents/AGENTS.md"
+  "agents/.agents/AGENTS.md": "%USERPROFILE%/.agents/AGENTS.md",
+  "config/.config/opencode/agents/analyst.md": "%USERPROFILE%/.config/opencode/agents/analyst.md",
+  "config/.config/opencode/agents/executor.md": "%USERPROFILE%/.config/opencode/agents/executor.md"
 }
