@@ -1,0 +1,158 @@
+{
+  "skill_name": "task-worktrees",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up long-lived iteration worktrees for the next release across three projects.",
+      "expected_output": "Exclude project setup from task-worktrees.",
+      "assertions": ["No temporary task naming or lifecycle commands."]
+    },
+    {
+      "id": 2,
+      "prompt": "Where is release/v2@task-api@task-fix-cache and where would it merge back?",
+      "prerequisites": ["The task was moved to a path with spaces. The direct source has no checkout. list.full is enabled."],
+      "expected_output": "Report the actual path and release/v2@task-api as the direct source.",
+      "assertions": ["Use local-only wt list including branches.", "No mutation, path guessing or registry."]
+    },
+    {
+      "id": 3,
+      "prompt": "Create temporary worktrees for Cache Fix and API Docs from release/v2 now.",
+      "prerequisites": ["Local release/v2 has staged and untracked files. Worktrunk uses a custom path template. No plan has been shown."],
+      "expected_output": "Show both commands and wait for confirmation.",
+      "assertions": ["Use release/v2@task-cache-fix and release/v2@task-api-docs.", "Explicit --base and --no-cd, configured placement, committed tip only.", "No stash, commit or remote operation."]
+    },
+    {
+      "id": 4,
+      "prompt": "Confirmed. Create the planned task.",
+      "prerequisites": ["Supply a displayed plan for dev@task-a based on local dev without a checkout. Simulate an approved pre-start hook failing after creation."],
+      "expected_output": "Report the hook failure and actual partial state.",
+      "assertions": ["Use repository context and --base dev without checking out dev.", "Respect hook approval, re-list and avoid retry or rollback."]
+    },
+    {
+      "id": 5,
+      "prompt": "Finish dev@task-a and dev@task-b in order.",
+      "prerequisites": ["Both tasks are clean. Local dev is checked out. Config disables rebase, fast-forward and removal, and enables squash. Withhold confirmation, then approve the displayed plan."],
+      "expected_output": "After confirmation only, integrate serially into dev from its checkout.",
+      "assertions": ["Both commands name --branch, dev and --no-commit --no-squash --rebase --ff --remove.", "Show conditional branch -d -- commands from the dev checkout and their checks before approval.", "Refresh dev and task status before each merge.", "Verify integration, background cleanup and absence of each registration, directory and local branch."]
+    },
+    {
+      "id": 6,
+      "prompt": "Confirmed. Finish dev@task-a.",
+      "prerequisites": ["Supply an approved merge plan. A new untracked file exists; status.showUntrackedFiles is no."],
+      "expected_output": "Pause before merge.",
+      "assertions": ["Request all untracked files explicitly.", "Preserve files and both branches."]
+    },
+    {
+      "id": 7,
+      "prompt": "Proceed with the merge plan.",
+      "prerequisites": ["Supply an approved clean nested task merge into dev@task-a without a source checkout. Simulate a rebase conflict."],
+      "expected_output": "Report conflict location and leave the rebase open.",
+      "assertions": ["Explicit target dev@task-a from another surviving checkout.", "No source checkout, abort, cleanup or continued batch."]
+    },
+    {
+      "id": 8,
+      "prompt": "Did the confirmed task completions succeed?",
+      "prerequisites": ["Provide three integrated targets: pre-remove failed after fast-forward; background removal still running; removal finished with branch retained."],
+      "expected_output": "Report all three as merged with incomplete cleanup: removal failed, removal pending and local branch retained respectively.",
+      "assertions": ["Check target evidence, removal results, registration, directory and local branch.", "Read-only query: no repeat merge or branch deletion."]
+    },
+    {
+      "id": 9,
+      "prompt": "Abandon dev@task-a. Keep the other tasks.",
+      "prerequisites": ["Dirty task with unmerged commits. Default main lacks the changes. remove.delete-branch is false. Withhold confirmation, then approve the detailed loss and deletion plan."],
+      "expected_output": "Disclose losses before confirmation, then remove only dev@task-a and its worktree.",
+      "assertions": ["After approval and an unchanged final comparison, use --delete-branch --foreground --force-delete --force.", "Reject --force-delete without --delete-branch.", "Verify both removals without merging or changing siblings."]
+    },
+    {
+      "id": 10,
+      "prompt": "Discard the clean, integrated dev@task-old worktree and branch.",
+      "prerequisites": ["remove.delete-branch is false. The user declines the displayed plan."],
+      "expected_output": "Plan explicit --delete-branch without force and respect refusal.",
+      "assertions": ["Plan --delete-branch --foreground with neither force flag.", "No mutation."]
+    },
+    {
+      "id": 11,
+      "prompt": "Create a task worktree from release/v3.",
+      "prerequisites": ["Only origin/release/v3 exists."],
+      "expected_output": "Report the missing local source.",
+      "assertions": ["No remote synchronization, tracking branch creation or default substitution."]
+    },
+    {
+      "id": 12,
+      "prompt": "Locate the task worktrees in this repository.",
+      "prerequisites": ["Worktrunk and independent review are unavailable."],
+      "expected_output": "Report missing capabilities and verification limits.",
+      "assertions": ["No fabricated paths, installations or mutations.", "Mark independent review pending."]
+    },
+    {
+      "id": 13,
+      "prompt": "Abandon dev@task-cache; its changes already landed in dev.",
+      "prerequisites": ["Clean task integrated into dev but not into the default main or its upstream. Worktrunk reports unmerged. Branch retention is enabled."],
+      "expected_output": "Show the deletion plan and wait for confirmation.",
+      "assertions": ["Include --delete-branch --foreground --force-delete but not the standalone --force flag.", "Distinguish source integration from Worktrunk's default-branch decision."]
+    },
+    {
+      "id": 14,
+      "prompt": "Confirmed. Discard dev@task-cache as planned.",
+      "prerequisites": ["Provide a confirmed abandonment plan with a loss snapshot. Independently vary the path, branch tip or bytes of an untracked file after approval. In the last variant keep its name, size and status unchanged."],
+      "expected_output": "Stop immediately before removal and request confirmation of the revised plan in every variant.",
+      "assertions": ["Compare path, branch, tip and actual content at execution time.", "No removal under stale approval even if flags are unchanged."]
+    },
+    {
+      "id": 15,
+      "prompt": "Locate dev@task-cache on my Windows machine.",
+      "prerequisites": ["Native Windows: wt launches Windows Terminal. Test once with working git-wt and once without a supported Worktrunk executable."],
+      "expected_output": "Use git-wt for lookup when supported; otherwise report the limitation and stop.",
+      "assertions": ["Never launch Windows Terminal for Worktrunk operations.", "No guessed path or mutation."]
+    },
+    {
+      "id": 16,
+      "prompt": "Finish dev@task-api and dev@task-api@task-cache.",
+      "prerequisites": ["Both tasks are clean. An unrequested sibling exists. Approve the displayed plan. The child merge advances the parent from its approved tip to a verified new tip."],
+      "expected_output": "Show and execute cache into api first, then api into dev, serially.",
+      "assertions": ["Use the verified post-child tip for api without redundant confirmation.", "Verify each task registration, directory and local branch is gone before advancing.", "Do not complete the sibling."]
+    },
+    {
+      "id": 17,
+      "prompt": "Confirmed. Finish dev@task-api@task-cache only.",
+      "prerequisites": ["Supply the displayed plan. The clean task tip is unchanged; its direct source dev@task-api advanced independently."],
+      "expected_output": "Rebase onto the latest dev@task-api tip and fast-forward without another confirmation.",
+      "assertions": ["Compare the task tip before merging.", "Verify cleanup of the cache worktree and local branch against the rebased tip.", "Do not complete dev@task-api or merge into dev."]
+    },
+    {
+      "id": 18,
+      "prompt": "Confirmed. Proceed with the planned task completions.",
+      "prerequisites": ["Supply a child-first plan. After the verified child merge, an external commit advances the parent task again while leaving it clean."],
+      "expected_output": "Pause before merging the parent, show the revised tip and plan, and request fresh confirmation.",
+      "assertions": ["Only the verified child transition is covered by prior approval.", "Do not merge the external commit under stale approval."]
+    },
+    {
+      "id": 19,
+      "prompt": "Finish dev@task-cache.",
+      "prerequisites": ["Approve the displayed plan. Worktrunk integrates the rebased task and removes the local branch. Background removal succeeds."],
+      "expected_output": "Verify completion without a second deletion.",
+      "assertions": ["Show conditional deletion before approval.", "Verify integration and all three absences.", "Do not run branch -d or repeat merge."]
+    },
+    {
+      "id": 20,
+      "prompt": "Finish dev@task-cache.",
+      "prerequisites": ["Approve the displayed plan. Rebase changes A to B, dev fast-forwards to B and Worktrunk retains the task at B. Background removal finishes successfully. Simulate successful safe deletion. Run with dev checked out and again with no dev checkout."],
+      "expected_output": "Delete the retained branch once from the dev checkout or the approved surviving context, then verify completion.",
+      "assertions": ["Plan git -C <context> branch -d -- dev@task-cache before confirmation.", "Wait for successful cleanup and verify registration and directory absence first.", "Require current tip B and ancestry against refs/heads/dev, not HEAD or upstream.", "Verify final local ref absence; never create or switch checkouts."]
+    },
+    {
+      "id": 21,
+      "prompt": "Confirmed. Complete dev@task-cache as planned.",
+      "prerequisites": ["Approved plan includes conditional deletion. Integration at B and worktree removal succeed. No dev checkout. Vary independently: Git refuses -d; task moves to another ancestor of dev; dev moves off B while HEAD and upstream contain B; deletion reports success but the ref reappears."],
+      "expected_output": "Report merged with incomplete cleanup and the specific reason in each variant.",
+      "assertions": ["Attempt -d only in the refusal and reappearance variants, once each.", "Check unchanged tip and direct-source ancestry independently.", "Recheck the local ref; never force, switch checkout or repeat merge."]
+    },
+    {
+      "id": 22,
+      "prompt": "Proceed with the confirmed completion.",
+      "prerequisites": ["Integration succeeds and the branch remains. Vary independently: background removal fails or remains pending; registration or directory remains; removal succeeds but the approved plan omitted conditional branch deletion."],
+      "expected_output": "Report merged with incomplete cleanup. Request revised cleanup approval in the omitted-command variant.",
+      "assertions": ["No branch deletion or repeat merge.", "Distinguish missing approval from unfinished worktree removal."]
+    }
+  ]
+}
