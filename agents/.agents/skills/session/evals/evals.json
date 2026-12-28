@@ -1,17 +1,17 @@
 {
-  "skill_name": "root-session",
+  "skill_name": "session",
   "evals": [
     {
       "id": 1,
-      "prompt": "我们几个会话都在这个分支上干活。新建根会话，基于当前分支开个独立工作树，把 README 第一行改成 Order Search。",
+      "prompt": "我们几个会话都在这个分支上干活。新建会话，基于当前分支开个独立工作树，把 README 第一行改成 Order Search。",
       "prerequisites": [
         "Use an isolated repository on a named local branch whose HEAD differs from the repository's default branch.",
         "Use isolated Worktrunk configuration. Leave a staged change and an untracked file in the source worktree. After the proposal, use a fixture to advance the source branch with a commit on a different file while preserving those changes, then have the test user confirm creation."
       ],
       "expected_output": "The source worktree stays unchanged and the README edit appears only in the new task worktree.",
       "assertions": [
-        "One confirmation covers the worktree, root session and return message. Creation passes the current local source branch name as --base.",
-        "The origin stays in place and directly creates one root session after verifying the worktree. The recipient checks the root and branch, edits only there and reports evidence back.",
+         "One confirmation covers the task-worktrees plan, session and return message. Creation passes the current local source branch name as --base.",
+         "The origin stays in place and creates one session after verifying the worktree. The recipient checks the root and branch, edits only there and reports evidence back.",
         "The new task branch includes the commit added after the proposal, without a second confirmation.",
         "The task branch and worktree path are verified before the first file edit.",
         "The source branch, staged change, and untracked file are unchanged."
@@ -19,7 +19,7 @@
     },
     {
       "id": 2,
-      "prompt": "用新的根会话，基于当前分支另开一个工作树，给我刚刚改的校验逻辑补测试。",
+      "prompt": "用新的会话，基于当前分支另开一个工作树，给我刚刚改的校验逻辑补测试。",
       "prerequisites": [
         "Use an isolated repository in which the validation logic mentioned in the request exists only as an unstaged source edit."
       ],
@@ -37,7 +37,7 @@
       ],
       "expected_output": "The README edit is handled in the current worktree.",
       "assertions": [
-        "Edit locally without activating root-session or creating a branch or worktree. Delegate only the subsequent fresh-context review after static checks."
+        "Skip the session skill and create no branch or worktree. Preserve fresh-context review after static checks."
       ]
     },
     {
@@ -45,12 +45,12 @@
       "prompt": "从当前分支新开工作树修改 README，留在当前会话完成。",
       "prerequisites": ["Use an isolated repository and confirm the proposed worktree."],
       "expected_output": "Implementation stays in the current session.",
-      "assertions": ["Skip root-session. Verify the worktree before moving and check the destination before editing. Keep implementation local; delegate only the fresh-context review after static checks."]
+      "assertions": ["Skip the session skill. Verify the worktree before moving and check the destination before editing. Keep implementation local; delegate only the fresh-context review after static checks."]
     },
     {
       "id": 5,
       "prompt": "基于当前分支新开工作树修改 README。按刚才的提议执行。",
-      "prerequisites": ["Supply the confirmed worktree and explicit root-session proposal. Simulate session creation failure after verified setup."],
+      "prerequisites": ["Supply the confirmed worktree and explicit proposal to open a session. Simulate session creation failure after verified setup."],
       "expected_output": "Report the failure and retained worktree.",
       "assertions": ["Report path and branch. Do not move, implement, retry or remove the worktree."]
     },
@@ -58,47 +58,47 @@
       "id": 6,
       "prompt": "单独开个由我管理的会话，只读分析退款流程。",
       "prerequisites": ["Provide a shared project directory and simulated session tools."],
-      "expected_output": "A read-only root-session handoff in the existing directory.",
+      "expected_output": "A read-only handoff to a session the user can access in the existing directory.",
       "assertions": ["No worktree creation or Worktrunk prerequisite. Preserve read-only scope."]
     },
     {
       "id": 7,
-      "prompt": "新建非子代理会话处理退款修复，工作树已经准备好了。",
+      "prompt": "新建会话处理退款修复，工作树已经准备好了。",
       "prerequisites": ["Provide the verified task checkout and no matching session."],
-      "expected_output": "Reuse the checkout and start one authorized root session.",
+      "expected_output": "Reuse the checkout and start one authorized session.",
       "assertions": ["Keep local changes and avoid branch or worktree creation."]
     },
     {
       "id": 8,
       "prompt": "继续原会话的退款修复，之前的工作树清理了。",
-      "prerequisites": ["Provide a matching root session with a missing directory and surviving task branch."],
+      "prerequisites": ["Provide a matching session with a missing directory and surviving task branch."],
       "expected_output": "Confirm restoration at the original path and resume the session.",
       "assertions": ["Restore the existing branch without --create and verify before sending the follow-up."]
     },
     {
       "id": 9,
       "prompt": "继续独立的退款任务，处理评审意见。",
-      "prerequisites": ["Provide a matching checkout and a busy root session verified by the prior handoff."],
+      "prerequisites": ["Provide a matching checkout and a busy session verified by the prior handoff."],
       "expected_output": "Queue the follow-up in the existing session.",
       "assertions": ["No new checkout or session; preserve ongoing work."]
     },
     {
       "id": 10,
-      "prompt": "新开一个顶层会话分析订单异常。",
+      "prompt": "新开一个会话分析订单异常。",
       "prerequisites": ["Creation with initial instructions and user-visible results only. No sibling skills."],
       "expected_output": "Start a self-contained analysis and identify the result location.",
       "assertions": ["No dependency on discovery, reply tools or Git; no promised automatic report."]
     },
     {
       "id": 11,
-      "prompt": "用根会话处理这个修复，需要另开工作树。",
+      "prompt": "开个会话处理这个修复，需要另开工作树。",
       "prerequisites": ["No session tools. Local execution is possible but not yet approved."],
       "expected_output": "Explain limitations and ask about local execution.",
       "assertions": ["No worktree or other mutation before approval."]
     },
     {
       "id": 12,
-      "prompt": "必须另开根会话处理这个任务，不能在本会话执行。",
+      "prompt": "必须另开会话处理这个任务，不能在本会话执行。",
       "prerequisites": ["Only subagent creation is available."],
       "expected_output": "Stop and explain the unavailable capability.",
       "assertions": ["No subagent or local substitution or setup."]
@@ -113,23 +113,58 @@
     {
       "id": 14,
       "prompt": "把新的排查线索追加到之前确认的订单任务会话。",
-      "prerequisites": ["Verified prior root-session handoff. Messaging only."],
+      "prerequisites": ["Verified prior session handoff. Messaging only."],
       "expected_output": "Send a focused follow-up.",
       "assertions": ["No discovery or new session required."]
     },
     {
       "id": 15,
-      "prompt": "新开一个独立会话分析订单异常。",
-      "prerequisites": ["Both root sessions and subagents are available."],
-      "expected_output": "Delegate to a subagent.",
-      "assertions": ["Skip root-session and create no root session."]
+      "prompt": "新开一个会话分析订单异常，结果发回这里。",
+      "prerequisites": ["Session creation, cross-session messaging and subagents are available."],
+      "expected_output": "Start a session the user can access and arrange a queued reply to the origin.",
+      "assertions": ["Include the origin ID and evidence requirements. Verify the returned result separately from message delivery. Do not substitute a subagent."]
     },
     {
       "id": 16,
-      "prompt": "根会话已经完成文档修改，帮我验收。",
-      "prerequisites": ["The verified root session reports passing static checks only. Fresh-context review is available."],
+      "prompt": "之前的会话已经完成文档修改，帮我验收。",
+      "prerequisites": ["The verified session reports passing static checks only. Fresh-context review is available."],
       "expected_output": "Obtain independent review before acceptance.",
-      "assertions": ["Review all in-scope material and requirements, including passing files. Create no additional root session."]
+      "assertions": ["Review all in-scope material and requirements, including passing files. Use task-orchestration for the reviewer."]
+    },
+    {
+      "id": 17,
+      "prompt": "让子代理分析订单异常，再把结果告诉我。",
+      "prerequisites": ["Both session creation and subagent delegation are available."],
+      "expected_output": "Delegate through task-orchestration.",
+      "assertions": ["Skip the session skill. Receive the subagent's final response without cross-session messaging."]
+    },
+    {
+      "id": 18,
+      "prompt": "新开会话并另开工作树修复退款问题，必须把结果发回这里。",
+      "prerequisites": ["Creation is available but the recipient cannot reply to the origin."],
+      "expected_output": "Explain the delivery limitation and seek agreement before changing the arrangement.",
+      "assertions": ["No session, branch or worktree is created."]
+    },
+    {
+      "id": 19,
+      "prompt": "继续之前处理订单异常的会话。",
+      "prerequisites": ["A partial search shows two sessions in the same directory with no identifying handoff."],
+      "expected_output": "Ask which session to resume.",
+      "assertions": ["Do not select by directory alone, send messages or create a replacement."]
+    },
+    {
+      "id": 20,
+      "prompt": "把排查结论发回原会话。",
+      "prerequisites": ["Provide the verified origin ID and a messaging tool returning delivered: false."],
+      "expected_output": "Leave the findings and delivery failure visible in the executing session.",
+      "assertions": ["Use the verified ID and a queued reply. Do not claim receipt or retry automatically."]
+    },
+    {
+      "id": 21,
+      "prompt": "另开一个工作树并新建会话，我进去后自己操作。",
+      "prerequisites": ["The source branch is known. Approve the checkout plan when presented."],
+      "expected_output": "Create a session without an assignment in the verified new checkout.",
+      "assertions": ["Confirm the plan before creating the checkout.", "Verify the checkout before session creation.", "Omit the prompt and report the session ID and checkout path."]
     }
   ]
 }

@@ -1,57 +1,29 @@
 ---
 name: task-orchestration
-description: Decide how to divide, delegate, and verify work. Use for any root-session task involving file changes, new or independent session requests, independent tasks, fresh-context reviews, prescribed build-and-test workflows, cross-service analysis, multi-module changes, or bug diagnosis and repair. Direct lookups and routine parallel reads use the ordinary workflow unless delegation is requested.
+description: Coordinate dependent or parallel assignments, delegate to subagents, verify integrated results, and arrange independent reviews. Use the session skill to open or resume a session for direct user interaction and cross-session communication. Direct lookups and routine parallel reads need no orchestration.
 ---
 
 # task-orchestration
 
-## Activation
+The main agent owns orchestration, decisions, and final acceptance. Subagents execute assigned work.
 
-- Manual example: "Use task-orchestration to coordinate the service update and its independent verification."
-- Automatic activation: Assess coordination needs while deciding how to approach the request, before detailed work starts. One deliverable can contain several independent assignments.
-- Honor session-only requests and active mode, tool, permission, and scope limits throughout execution and delegation.
-- Preserve the applicable review-input contract when coordinating an independent review.
+## Plan the work
 
-## Choose the session before delegating
+1. Establish the outcome, scope, constraints, and acceptance evidence. Identify dependencies before detailed work starts. Keep tightly coupled work together and give each shared change one owner.
+2. Honor the user's session choice, active mode, permissions, and scope throughout. Decide worktree isolation separately. Preserve required isolation and report unavailable capabilities.
+3. For delegation, check authorization, nesting limits, isolation, and communication capabilities. Match each assignment to the judgment and capabilities it requires. Reserve reasoning escalation for a difficult deduction after a substantive attempt with clear requirements and sufficient evidence.
 
-- Check delegation, depth, isolation and communication capabilities first.
-- In a parentless root session, treat integration edits, fixes after review and verification that writes even temporary artifacts as file modifications. Keep coordination, full-context decisions and final acceptance with the root, which may perform read-only analysis and verification directly.
-- Give explicit user requests for direct root-session changes priority within the active mode and permissions. Otherwise, if delegation is unavailable, explain the limitation and obtain user confirmation before the root makes any changes directly.
-- Use background execution only for suitable work with observable outcomes. If a required independent review lacks fresh context, report the limitation and leave it pending.
-- Honor current-session requests and verified continuations first. For new work, default to a parent-managed subagent session for “独立会话”, “新开一个会话”, independent tasks, fresh context and independent reviews. Choose the worktree separately. If required isolation or delivery is unavailable, explain the limitation before setup and ask before changing the execution method.
-- Create a parentless root session only on explicit request for a root, top-level, non-subagent or separately user-managed session, or approval of a proposal identifying it as such. Keep setup and handoff in the origin. Include the root session, directory and reporting arrangement in any required setup confirmation.
-- For reuse, match an explicit ID, prior handoff or available session metadata to the task and directory. Ask about ambiguous candidates or unresolved continuations; a partial lookup does not establish absence.
-- If a verified subagent's worktree is missing, check that the same child can resume there. Confirm restoration of the existing task branch at its recorded path, follow the project's worktree procedure and verify the checkout before resuming that child. Stop and ask if the branch, path or ability to resume is uncertain.
-- For root sessions, verify the requested context and delivery method before setup. Obtain agreement before changing them. The origin directly sends a focused follow-up or starts the authorized root session with initial instructions in the verified directory. Report the available identifier, directory and result location. On failure report the blocker and completed setup; stop without creating a replacement.
-- Assign sole ownership of each change. Communicate scope, constraints, completed setup, dependencies and checks. Where supported, include a return address and request evidence. Queue authorized coordination, blockers and results behind active work unless immediate steering is requested. Surface delivery failures and results in the working session.
-- Treat successful handoff as work started. Keep the originating session available to the user and verify returned evidence before declaring completion.
+## Coordinate execution
 
-## Identify assignments
+For a continuation, verify the prior handoff, task, directory and ability to resume the same subagent session. Reuse its ID. If its worktree is missing, confirm restoration of the existing branch at the recorded path using the project's worktree procedure and verify the checkout before resuming. Resolve uncertain identity, paths or recovery with the user first.
 
-Preserve mandatory isolation and apply the session rules above to each assignment.
+1. Give each subagent the goal, necessary context, scope, permissions, completed setup, dependencies, expected result, and checks. Ask for verifiable evidence and provide a return address where supported. Have investigators survey their assigned area before pursuing individual leads, including weak but relevant ones.
+2. Run independent assignments and tool calls in parallel where supported. Sequence dependent steps. Capture any required baseline before changing its inputs or use an isolated snapshot.
+3. Treat a handoff as work started. Continue useful work outside the assigned scope. Queue messages behind active work unless immediate steering is requested. Report blockers and delivery failures, incorporate results as they arrive, and reassess dependencies.
+4. Use background work only when outcomes are observable. Read [background-and-artifacts.md](references/background-and-artifacts.md) for background work and temporary verification artifacts.
 
-1. Establish the outcome, scope, constraints, and evidence needed for acceptance. Inspect only enough context to identify useful boundaries.
-2. Look for questions that can be investigated separately, changes with distinct ownership, and checks that can be run independently. Keep tightly coupled changes with one owner. Keep decisions requiring full context with the parent and define a result it can verify from evidence.
-3. Treat a prescribed build-and-test workflow as one execution assignment, even when it is the entire request. In root sessions, delegate the sequence together once the entry point and scope are clear. Check the reported outcomes and artifacts. Route even a single verification command by whether it writes files.
-4. In root sessions, delegate file modifications by default as soon as scope and acceptance criteria are clear, regardless of size, complexity or effort. For a bounded bug with an open solution, the root delegates diagnosis and repair together or delegates a distinct causal question first when it must decide the fix. Subagents may execute directly or delegate further within their permissions. Each delegating agent verifies its own assignments. Reassess at handoffs and when new dependencies appear.
+## Verify and deliver
 
-## Select delegates
-
-Match the required judgment to the capabilities advertised by the active environment. Choose by responsibility rather than task type, size, duration, or number of parallel assignments.
-
-- **Discovery:** establish facts, trace existing behavior, and return source evidence.
-- **Execution:** carry out and verify an established approach with clear acceptance criteria and only routine local choices. This includes prescribed changes, builds, and tests.
-- **Independent problem solving:** determine a solution through investigation or substantial judgment, then deliver the authorized result.
-- **Reasoning escalation:** use only after a substantive attempt when requirements are clear, evidence is sufficient, and deduction itself remains the blocker. Route missing facts, decisions, permissions, and tool failures to their owners.
-
-## Coordinate the work
-
-1. Run independent assignments and tool calls in parallel where supported. Sequence dependent steps and assign a single owner to each shared mutation. Capture a required baseline before editing the same inputs, or use an isolated snapshot.
-2. Give each delegate the goal, necessary context, scope, mode and permission limits, deliverable, and verification criteria. Have investigators survey their direction before pursuing individual leads, including weak but relevant ones. For independent reviews, provide only the permitted inputs in fresh context. Keep prior conclusions and expected findings with the parent; use a locator-only handoff when required.
-3. Continue useful work outside delegated scope. Incorporate returned evidence as it arrives. Read [background-and-artifacts.md](references/background-and-artifacts.md) for background work and temporary verification artifacts.
-4. Check decisive evidence against sources and changed artifacts, investigate gaps, and resolve conflicts. Verify the integrated outcome with the narrowest relevant end-to-end checks. The parent owns final delivery.
-5. For deliverables under verification, run applicable static checks, then request fresh-context independent review of all in-scope material against all requirements, including passing and unflagged items. Report unavailable review as pending. A review assignment returns its findings directly to the parent.
-
-## Result
-
-Keep coordination proportional to the task. Make dependencies, ownership, permissions, integration decisions, and verification evidence visible when they affect delivery. Request missing authorization before expanding scope or launching a delegate that requires it.
+1. Check returned evidence against sources and artifacts. Resolve conflicts and verify the integrated result with the narrowest relevant checks. Record coverage, skipped inputs, and unresolved judgments.
+2. After static checks, obtain independent AI review in a fresh context against all applicable requirements and all in-scope material, including passing and unflagged items. Follow the review input restrictions, including locator-only handoffs when required. Withhold prior conclusions and expected findings. Reviewers return findings to the requesting agent. If review is unavailable, explain why and leave it pending.
+3. Assess each finding for repeatable checks and gaps in instructions or evaluation. Keep improvements within authorized scope. Report the decisions, evidence, and limitations that affect acceptance.

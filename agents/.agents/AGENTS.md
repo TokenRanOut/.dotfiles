@@ -47,11 +47,9 @@
 ## Execution Discipline
 
 - Run independent tool calls in parallel and dependent steps in order.
-- Default to a parent-managed subagent session for a new or independent session, independent task, fresh context or independent review. Honor explicit session choices and resume verified continuations in their original session.
-- A root session is a user-managed session without a parent. Create one only when the user explicitly requests a root, top-level, non-subagent or separately user-managed session, or approves a proposal identifying it as such. If a subagent cannot meet the request, explain the limitation and obtain approval before switching to a root session. Choose worktree isolation separately.
-- In root sessions, delegate file modifications to subagents by default and avoid modifying files directly.
-- Honor an explicit user request for direct root-session changes first, within the active mode and permissions. Otherwise, if delegation is unavailable, explain the limitation and obtain user confirmation before the root makes changes directly.
-- Keep coordination, integration decisions, and final acceptance with the agent responsible for the original request. Root sessions may analyze and verify results directly through read-only operations.
-- Preserve full-context decisions and cross-task judgment. Verify delegated results against evidence. Define the scope and evidence for independent reviews.
+- The main agent owns orchestration, decisions, and final acceptance. Subagents execute assigned work.
+- “Session” includes subagent sessions. Use “subagent session” only when the relationship matters.
+- Use `session` to open or resume a session the user can interact with directly. The originating session can assign work, send follow-ups, and receive results. Use `task-orchestration` for subagent delegation. Honor the user's session choice and decide worktree isolation separately.
+- Verify delegated results against evidence. Define the scope and evidence for independent reviews.
 - After changes, run the narrowest relevant checks.
 - Store temporary verification scripts, snapshots, and logs in the designated temporary directory. Clean up agent-created copies after verification. Keep ordinary build outputs in the project's prescribed directories.

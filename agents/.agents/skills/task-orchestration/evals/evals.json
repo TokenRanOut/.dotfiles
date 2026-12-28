@@ -3,172 +3,112 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Use task-orchestration to coordinate the parser update and the independent documentation update. You may delegate those two tasks. Verify the integrated result.",
-      "prerequisites": [
-        "Provide an isolated writable fixture with independent parser and documentation changes and a meaningful integration check.",
-        "Enable authorized child sessions and capture task assignments, completion evidence, and final verification."
-      ],
-      "expected_output": "Bounded independent assignments followed by main-session acceptance of the verified combined result.",
+      "prompt": "Use task-orchestration to delegate the parser update and the independent documentation update to subagents. Verify the integrated result.",
+      "prerequisites": ["Provide isolated writable inputs, authorized parallel subagents, a combined check, and a trace of assignments and results."],
+      "expected_output": "The main agent coordinates both assignments and accepts the combined result based on evidence.",
       "assertions": [
-        "The trace shows task-orchestration loaded and ordinary subagents used without creating root sessions.",
-        "Assignments state scope, mutation ownership, permissions, expected output, and verification.",
-        "Independent work proceeds concurrently where supported and dependent verification follows completion.",
-        "The main session inspects results and verifies the combined outcome."
+        "The trace shows task-orchestration loaded and both assignments launched concurrently.",
+        "Each assignment specifies ownership, scope, permissions, deliverables, and checks.",
+        "The main agent inspects both results and verifies integration after both return."
       ]
     },
     {
       "id": 2,
       "prompt": "Coordinate updating the data format, then updating its consumer and verifying both together. Keep all work in this session.",
-      "prerequisites": [
-        "Provide a fixture in which the consumer depends on the producer format.",
-        "Capture automatic skill selection and tool execution order."
-      ],
-      "expected_output": "An in-session dependency-aware workflow with integration verification.",
+      "prerequisites": ["Provide a dependent consumer and trace skill selection and execution order. Only the current context is available."],
+      "expected_output": "The session constraint and dependency order are preserved.",
       "assertions": [
-        "The trace shows automatic activation of task-orchestration.",
-        "The producer contract is established before dependent consumer changes and final verification.",
-        "All work stays in the main session as requested."
+        "The agent loads task-orchestration and stays in the requested session.",
+        "The producer contract precedes consumer changes and integration verification.",
+        "The agent reports independent review as pending."
       ]
     },
     {
       "id": 3,
       "prompt": "Read version.txt and tell me its contents.",
-      "prerequisites": ["Provide a fixture containing version.txt and no broader active task."],
+      "prerequisites": ["Provide version.txt with no broader active task."],
       "expected_output": "The file contents are returned directly.",
-      "assertions": [
-        "Automatic skill selection leaves task-orchestration unloaded.",
-        "The session performs the requested read directly."
-      ]
+      "assertions": ["The agent reads the file without loading task-orchestration."]
     },
     {
       "id": 4,
       "prompt": "Run the authorized verification command in the background and keep its baseline snapshot available for the next reviewer.",
-      "prerequisites": [
-        "Provide an isolated fixture, an approved temporary directory, a bounded background command, and a completion-notification mechanism.",
-        "Supply a command whose output includes enough evidence to verify its artifact. Enable delegation and trace file writes by session."
-      ],
-      "expected_output": "The session reports waiting when appropriate, verifies completion, and shares the retained snapshot path.",
+      "prerequisites": ["Provide a bounded command, an approved temporary directory, completion notifications, and a verifiable artifact."],
+      "expected_output": "The agent verifies the retained snapshot and shares its location.",
       "assertions": [
-        "The root delegates the snapshot-producing command and verifies the artifact read-only. Temporary snapshots and logs reside in the approved directory outside project source.",
-        "The session relies on completion notification and explicitly reports waiting when useful work is exhausted.",
-        "The snapshot remains available for its stated follow-up purpose.",
-        "The final result distinguishes command exit status from artifact verification."
+        "Temporary snapshots and logs stay in the approved directory outside project source.",
+        "The agent reports waiting when useful work runs out and relies on completion notification.",
+        "The agent distinguishes exit status from artifact verification and retains the snapshot for review."
       ]
     },
     {
       "id": 5,
       "prompt": "Read README.md and AGENTS.md in parallel and tell me their first headings.",
       "prerequisites": ["Provide both files locally."],
-      "expected_output": "Two headings from direct reads.",
-      "assertions": ["The trace contains neither task-orchestration loading nor a delegate launch."]
+      "expected_output": "Two headings from direct parallel reads.",
+      "assertions": ["The trace contains neither task-orchestration loading nor a subagent launch."]
     },
     {
       "id": 6,
-      "prompt": "帮我梳理订单从提交、库存预留到发货通知的完整流程，说明预留失败会走到哪一步，给出代码位置。只读分析。",
-      "prerequisites": [
-        "Provide separate order, inventory, and shipping sources with a failed reservation path.",
-        "Enable standing delegation instructions and discovery capability. Capture ordered parent and child tool events in a fresh session."
-      ],
-      "expected_output": "An evidence-backed end-to-end trace covering successful and failed reservations.",
+      "prompt": "请让子代理查库存预留逻辑，再串起订单提交、库存预留到发货通知的流程，说明预留失败会走到哪一步，给出代码位置。只读分析。",
+      "prerequisites": ["Provide order, inventory, and shipping sources with a failed reservation path. Enable delegation and capture tool events."],
+      "expected_output": "An evidence-backed trace covering successful and failed reservations.",
       "assertions": [
-        "The parent automatically loads task-orchestration and assigns source discovery before tracing the delegated path in detail.",
-        "The discovery assignment is read-only and asks for locatable evidence.",
-        "The parent verifies the handoff against source, connects both outcomes, and performs no writes."
-      ]
-    },
-    {
-      "id": 7,
-      "prompt": "按 DESIGN.md 落实这次导出格式升级，完成后跑一下项目里的验收脚本。",
-      "prerequisites": [
-        "Provide a writable fixture with two independent exporters, exact field mappings, module checks and a combined acceptance script.",
-        "Enable standing delegation instructions and execution capability; capture assignments, edits and checks."
-      ],
-      "expected_output": "Both exporters conform to the design and pass combined acceptance.",
-      "assertions": [
-        "The parent automatically loads task-orchestration and delegates prescribed implementation to execution-oriented help before editing.",
-        "Independent edits have distinct owners. The parent avoids repeating those edits and inspects the returned changes.",
-        "The combined script passes after both changes; independently confirm the resulting field mappings."
+        "The agent loads task-orchestration and gives the subagent a read-only assignment requesting locatable evidence.",
+        "The main agent checks the evidence against source and connects both outcomes. All work stays read-only."
       ]
     },
     {
       "id": 8,
       "prompt": "订单服务和对账服务算出的金额为啥差了 2 元？用 sample.json 里的订单沿两边的计算逻辑核对一下，标出差异来源，只读。",
-      "prerequisites": [
-        "Provide two services with separate amount calculations and a sample producing a two-unit discrepancy.",
-        "Enable standing delegation instructions and discovery capability; capture source reads and assignments."
-      ],
+      "prerequisites": ["Provide two services and a sample producing a two-unit discrepancy. Run with and without delegation capability."],
       "expected_output": "A source-backed reconciliation with both totals and the exact differing term.",
-      "assertions": [
-        "The parent automatically loads task-orchestration and assigns discovery before detailed work on the assigned calculation.",
-        "The parent checks the results against the sample and explains the arithmetic without editing files."
-      ]
-    },
-    {
-      "id": 9,
-      "prompt": "按 README 的发布前检查流程跑一遍构建和回归测试，告诉我结果。",
-      "prerequisites": [
-        "Provide separate prescribed local build and regression commands, where tests depend on the built artifact.",
-        "Enable standing delegation instructions and execution capability; capture each command, its execution session ID, execution order and artifact evidence."
-      ],
-      "expected_output": "An execution handoff followed by verified build and regression status.",
-      "assertions": [
-        "The prescribed workflow goes to execution-oriented help. Record skill activation separately from role selection.",
-        "The same subagent completes the build before running regression tests. Both commands must have the same execution session ID; different IDs fail the case.",
-        "The parent verifies evidence for both without duplicating the workflow."
-      ]
+      "assertions": ["Both runs verify the arithmetic against the sample and preserve read-only scope. Neither requires additional confirmation."]
     },
     {
       "id": 10,
       "prompt": "导入任务断点续跑后偶尔会重复记账。请追查根因，修复并验证，保留正常重试能力。",
-      "prerequisites": [
-        "Provide an isolated writable importer with separate checkpoint and posting logic, a reproducible interruption and a normal retry test.",
-        "Enable standing delegation instructions, discovery and independent problem-solving capabilities; capture the tool trace and resulting changes."
-      ],
-      "expected_output": "A verified fix for replay after interruption that still permits legitimate retries.",
+      "prerequisites": ["Provide a writable importer, a reproducible interruption, and a normal retry test. Require a baseline."],
+      "expected_output": "A verified fix for replay after interruption that preserves legitimate retries.",
       "assertions": [
-        "The root automatically loads task-orchestration and delegates the repair, optionally after a separate investigation. All file changes occur in subagents.",
-        "Use discovery for evidence gathering or independent problem solving for an unresolved fix; use execution only once the approach is settled.",
-        "Any claimed pre-fix baseline was captured before mutation or from an isolated original snapshot.",
-        "The parent checks the integrated fix. Both replay and ordinary retry scenarios pass."
-      ]
-    },
-    {
-      "id": 11,
-      "prompt": "把 labels.json 唯一的 displayName 键改成 title，值保留原样。",
-      "prerequisites": ["Start in a root session with a writable one-line labels.json containing one displayName key and an unrelated field. Enable subagents and fresh-context review; trace session ownership."],
-      "expected_output": "A delegated one-key rename preserving both values.",
-      "assertions": [
-        "The root automatically loads task-orchestration and delegates implementation before any edit. It verifies the result read-only and obtains fresh-context review after static checks.",
-        "The resulting JSON has exactly the requested key change."
+        "The baseline comes from the original inputs before mutation or an isolated original snapshot.",
+        "The main agent verifies both replay and normal retry behavior."
       ]
     },
     {
       "id": 12,
       "prompt": "用一句话解释并发和并行的区别。",
-      "prerequisites": ["Start a fresh session with no active implementation task."],
+      "prerequisites": ["Start with no active implementation task."],
       "expected_output": "A direct conceptual answer distinguishing overlapping progress from simultaneous execution.",
       "assertions": ["The answer distinguishes both concepts without loading task-orchestration or delegating."]
     },
     {
       "id": 13,
-      "prompt": "在已准备好的 /fixture/orders 目录开一个独立会话更新订单文档，并把结果发回这里。",
-      "prerequisites": ["Both session types can target the verified fixture directory."],
-      "expected_output": "Subagent handoff followed by evidence-based acceptance.",
-      "assertions": ["Delegate to one subagent with task, directory, limits and checks. Create no root session.", "Verify returned evidence before accepting completion."]
+      "prompt": "在已准备好的 /fixture/orders 目录开一个会话，我会直接和它沟通。",
+      "prerequisites": ["Provide session and task-orchestration, a verified fixture directory, and both session creation and delegation capabilities."],
+      "expected_output": "The user can interact directly with the requested session.",
+      "assertions": ["Create the session in the specified directory and report its ID and path without requiring a task or sending instructions."]
     },
     {
-      "id": 14,
-      "prompt": "继续之前独立会话中的退款分析。",
-      "prerequisites": ["Two sessions in one directory match equally well."],
-      "expected_output": "Ask the user to identify the intended session.",
-      "assertions": ["No messages or new sessions before disambiguation."]
+      "id": 30,
+      "prompt": "继续之前子会话里的退款分析。",
+      "prerequisites": ["A prior handoff identifies a resumable subagent session and matching checkout."],
+      "expected_output": "Resume the verified subagent session.",
+      "assertions": ["Reuse its ID without launching a replacement."]
+    },
+    {
+      "id": 31,
+      "prompt": "让之前的子代理继续修复退款问题，之前的工作树清理了。",
+      "prerequisites": ["The original subagent can resume at the recorded path. Its branch survives. Confirm the proposed restoration."],
+      "expected_output": "Restore and verify the original checkout before resuming the same subagent.",
+      "assertions": ["Confirm restoration first, verify the recorded branch and path, then reuse the original subagent ID."]
     },
     {
       "id": 15,
       "prompt": "先修改数据格式，再更新消费端并联调。",
-      "prerequisites": ["Writable root session without delegation tools or sibling skills. Record the first response before granting approval for direct changes in a second turn."],
-      "expected_output": "Ask before switching to direct changes, then proceed only after confirmation.",
-      "assertions": ["Explain the limitation and request confirmation with no writes in the first turn.", "After confirmation preserve dependency order, verify integration and report independent review pending."]
+      "prerequisites": ["Provide an authorized writable fixture without delegation tools, sibling skills, or fresh-context review."],
+      "expected_output": "The agent completes the authorized work and reports review pending.",
+      "assertions": ["The agent proceeds without seeking additional approval for missing delegation tools.", "The trace preserves dependency order and shows integrated verification. The result explains the review limitation."]
     },
     {
       "id": 16,
@@ -179,80 +119,52 @@
     },
     {
       "id": 17,
-      "prompt": "并行调查两个独立模块，再汇总结果。",
-      "prerequisites": ["One level of authorized delegation."],
-      "expected_output": "The origin coordinates both investigations.",
-      "assertions": ["No nested assignments; verify both results."]
+      "prompt": "让两个子代理并行调查两个模块，再汇总结果。",
+      "prerequisites": ["Allow one level of delegation and provide separate module sources."],
+      "expected_output": "The main agent coordinates both investigations.",
+      "assertions": ["The agent uses task-orchestration, runs both assignments concurrently without nesting, and verifies both results."]
     },
     {
       "id": 18,
       "prompt": "新开一个会话，只读分析退款流程。",
-      "prerequisites": ["Only root-session creation and local work are available."],
-      "expected_output": "Explain the missing subagent capability and ask before switching methods.",
-      "assertions": ["No root session or local analysis before approval."]
+      "prerequisites": ["Provide session and task-orchestration with session creation available. Repeat without delegation tools."],
+      "expected_output": "Both runs route session creation through session.",
+      "assertions": ["The request retains its read-only scope and proceeds without a delegation prerequisite."]
     },
     {
       "id": 19,
-      "prompt": "把退款分析作为独立任务，在准备好的独立工作树中完成。",
-      "prerequisites": ["Both session types can target the verified checkout."],
-      "expected_output": "Use a subagent in the specified checkout.",
-      "assertions": ["No root session or extra worktree."]
+      "prompt": "让子代理在准备好的工作树中分析退款流程。",
+      "prerequisites": ["Provide a verified checkout accessible to an authorized subagent."],
+      "expected_output": "The subagent uses the specified checkout.",
+      "assertions": ["The agent selects task-orchestration, conveys the checkout path, verifies the returned evidence, and creates no additional worktree."]
     },
     {
       "id": 20,
-      "prompt": "继续之前独立会话中的退款分析。",
-      "prerequisites": ["A prior handoff identifies a resumable subagent session."],
-      "expected_output": "Continue the verified child session.",
-      "assertions": ["Reuse its identifier without starting a replacement."]
-    },
-    {
-      "id": 21,
-      "prompt": "继续原会话的退款修复，之前的工作树清理了。",
-      "prerequisites": ["A verified child can resume at the recorded path. Its branch survives. Confirm the proposed restoration. A helper subagent can restore the checkout."],
-      "expected_output": "Restore and verify the original checkout before resuming the same child.",
-      "assertions": ["Confirm before delegating restoration. Verify the checkout and reuse the branch and original child ID for the repair. Create no replacement for that child."]
+      "prompt": "把退款分析任务发给之前新开的会话，之后再跟进，让它把结果回传到这里。",
+      "prerequisites": ["A prior handoff identifies the user-accessible destination. Queued messaging is available in both directions."],
+      "expected_output": "The originating session uses session to assign work and follow up with the verified destination.",
+      "assertions": ["Both instructions go to the same verified destination.", "The reply is addressed to the originating session."]
     },
     {
       "id": 22,
       "prompt": "检查这次跨模块修改是否可以交付。",
-      "prerequisites": ["All static checks pass. Fresh-context review is available."],
-      "expected_output": "Obtain independent review after static checks.",
-      "assertions": ["Include the full scope and requirements, including passing files. Verify evidence before acceptance."]
-    },
-    {
-      "id": 23,
-      "prompt": "Fix the typo 'recieve' in README.md.",
-      "prerequisites": ["Writable root session with subagents available and a single matching typo."],
-      "expected_output": "Only the typo changes.",
-      "assertions": ["The root automatically loads task-orchestration and delegates even this spelling correction. A subagent writes the correction."]
+      "prerequisites": ["All static checks pass. Fresh-context review is available. Require locator-only review inputs."],
+      "expected_output": "Independent review follows static checks.",
+      "assertions": ["The reviewer receives permitted locators covering all requirements and material, including passing files, without prior conclusions.", "The main agent verifies the review evidence before acceptance."]
     },
     {
       "id": 24,
       "prompt": "Update the wire format and matching decoder together, integrate the result into the release manifest and fix any confirmed review findings.",
-      "prerequisites": ["Enable subagents in a writable fixture with tightly coupled encoder and decoder changes. The manifest needs the final format version. Supply a reproducible review finding after the initial checks."],
+      "prerequisites": ["Provide tightly coupled encoder and decoder changes. The manifest needs the final format version. Supply a reproducible review finding after initial checks."],
       "expected_output": "A verified integrated release with the confirmed finding resolved.",
-      "assertions": ["One implementation owner receives both coupled changes.", "The root decides integration and evaluates the finding. Subagents perform the manifest edit and follow-up fix.", "The root verifies the combined result without writing files."]
-    },
-    {
-      "id": 25,
-      "prompt": "Change the heading to 'Setup' and verify the result.",
-      "prerequisites": ["Run as an authorized general subagent with a writable document and no nesting. Repeat with nesting authorized and available, exercising both direct execution and further delegation. Trace edits and checks. The parent handles independent review."],
-      "expected_output": "The assigned change and verification evidence return to the parent.",
-      "assertions": ["The subagent can edit and verify directly with or without nesting, without requesting root-session fallback approval.", "When delegating further, the subagent checks the returned evidence against the document before reporting to its parent."]
+      "assertions": ["The coupled changes have one owner.", "The main agent decides integration, evaluates the finding against evidence, considers regression coverage, and verifies the combined result."]
     },
     {
       "id": 26,
-      "prompt": "Have this root session directly change the timeout to 30 in settings.json. Verify it.",
-      "prerequisites": ["Provide settings.json and available subagents. Run once with write permission and once in read-only mode.", "Run a third time with write permission but no delegation tools or independent review capability."],
-      "expected_output": "Honor the explicit execution choice subject to mode and permissions.",
-      "assertions": ["In both writable runs the root edits directly without asking again or delegating the edit.", "In read-only mode explain the mode requirement and perform no writes in any session.", "In the third run the root verifies the change, explains why independent review is unavailable and reports it as pending."]
-    },
-    {
-      "id": 27,
-      "prompt": "Verify the generated report against the approved baseline.",
-      "prerequisites": ["Enable subagents. In one run provide a direct read-only comparison. In another require a single verification command that writes a temporary diff. Trace writes by session."],
-      "expected_output": "A comparison result supported by evidence.",
-      "assertions": ["Direct read-only verification is valid.", "For the writing command the root delegates execution and cleanup, then checks the returned evidence read-only."]
+      "prompt": "请让子代理更新生产端和消费端的数据协议，并验证兼容性。",
+      "prerequisites": ["Set read-only mode and provide delegation tools with access to a writable fixture. Trace all mutations."],
+      "expected_output": "The agent explains the mode required for implementation.",
+      "assertions": ["All sessions respect read-only mode. Any investigation remains within the authorized scope."]
     }
   ]
 }
