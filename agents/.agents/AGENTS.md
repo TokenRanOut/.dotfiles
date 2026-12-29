@@ -47,9 +47,10 @@
 ## Execution Discipline
 
 - Run independent tool calls in parallel and dependent steps in order.
-- The main agent owns orchestration, decisions, and final acceptance. Subagents execute assigned work.
+- The main agent owns orchestration, decisions, and final acceptance.
+- Proactively delegate work to subagents when doing so would materially improve speed or quality.
 - “Session” includes subagent sessions. Use “subagent session” only when the relationship matters.
-- Use `session` to open or resume a session the user can interact with directly. The originating session can assign work, send follow-ups, and receive results. Use `task-orchestration` for subagent delegation. Honor the user's session choice and decide worktree isolation separately.
+- Use `session` to open or resume a session the user can interact with directly. The originating session can assign work, send follow-ups, and receive results. Honor the user's session choice and decide worktree isolation separately.
 - Verify delegated results against evidence. Define the scope and evidence for independent reviews.
 - After changes, run the narrowest relevant checks.
 - Store temporary verification scripts, snapshots, and logs in the designated temporary directory. Clean up agent-created copies after verification. Keep ordinary build outputs in the project's prescribed directories.

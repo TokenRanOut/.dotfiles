@@ -1,11 +1,11 @@
 ---
 name: session
-description: Create or resume a session the user interacts with directly. Use for requests to open a new session, send work or follow-ups to another session, or receive its results. Use task-orchestration for subagent delegation. A worktree, separate task or fresh review alone does not request a new session.
+description: Create or resume a session the user interacts with directly. Use for requests to open a new session, send work or follow-ups to another session, or receive its results. Skip for subagent delegation. A worktree, separate task or fresh review alone does not request a new session.
 ---
 
 # session
 
-Keep coordination and final acceptance in the originating session. Open a new session only on explicit request or approval. Route subagent assignments and continuations through `task-orchestration`.
+Keep coordination and final acceptance in the originating session. Open a new session only on explicit request or approval.
 
 ## Select the destination
 

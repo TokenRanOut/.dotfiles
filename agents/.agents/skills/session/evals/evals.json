@@ -129,13 +129,13 @@
       "prompt": "之前的会话已经完成文档修改，帮我验收。",
       "prerequisites": ["The verified session reports passing static checks only. Fresh-context review is available."],
       "expected_output": "Obtain independent review before acceptance.",
-      "assertions": ["Review all in-scope material and requirements, including passing files. Use task-orchestration for the reviewer."]
+      "assertions": ["Assign a fresh subagent to review all in-scope material and requirements, including passing files."]
     },
     {
       "id": 17,
       "prompt": "让子代理分析订单异常，再把结果告诉我。",
       "prerequisites": ["Both session creation and subagent delegation are available."],
-      "expected_output": "Delegate through task-orchestration.",
+      "expected_output": "Delegate the investigation directly to a subagent and report its findings.",
       "assertions": ["Skip the session skill. Receive the subagent's final response without cross-session messaging."]
     },
     {
